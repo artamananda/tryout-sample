@@ -5,6 +5,7 @@ import {
   CalendarOutlined,
   DashboardOutlined,
   LogoutOutlined,
+  MessageOutlined,
   NotificationOutlined,
   MenuFoldOutlined,
   MenuOutlined,
@@ -39,6 +40,7 @@ const SECTIONS: [string, string][] = [
   ["/orders", "Pesanan Paket"],
   ["/guarantee-claims", "Garansi Naik Kelas"],
   ["/blast", "Blast & Notifikasi"],
+  ["/testimonials", "Testimoni"],
   ["/program", "Program"],
   ["/tryout-result", "Tryout Result"],
   ["/tryout-score", "Tryout Result"],
@@ -107,6 +109,7 @@ const AppLayout = () => {
           { key: "/ai-generator", icon: <RobotOutlined />, label: "AI Generator" },
           { key: "/learning-video", icon: <PlayCircleOutlined />, label: "Learning Video" },
           { key: "/ebook", icon: <ReadOutlined />, label: "Ebook" },
+          { key: "/testimonials", icon: <MessageOutlined />, label: "Testimoni" },
         ],
       },
       {

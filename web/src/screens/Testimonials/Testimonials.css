@@ -1,0 +1,111 @@
+/* Participant testimonial page; the cards come from Home/Testimonial.css */
+.tl-testimonial-page {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.tt-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.tt-note {
+  margin: -4px 0 16px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.tt-reapproval {
+  margin-bottom: 16px;
+}
+
+.tt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.tt-editor .tt-actions {
+  justify-content: flex-end;
+}
+
+.tt-preview {
+  position: sticky;
+  top: 88px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #f5f7fc;
+}
+
+.tt-preview-label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.tt-preview .tm-card {
+  margin: 0;
+}
+
+.tt-preview .tm-card:hover {
+  transform: none;
+}
+
+.tm-card.is-placeholder .tm-message {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.tt-mine {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.tt-mine .tm-card {
+  margin: 0;
+}
+
+.tt-mine-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.tt-status {
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+/* Fits the content area beside the menu: as many columns as fit */
+.tm-wall.tt-wall {
+  column-count: auto;
+  column-width: 280px;
+  column-gap: 20px;
+}
+
+.tt-wall .tm-card {
+  margin-bottom: 20px;
+}
+
+@media (max-width: 991px) {
+  .tt-editor,
+  .tt-mine {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .tt-preview {
+    position: static;
+  }
+}

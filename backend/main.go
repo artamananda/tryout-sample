@@ -24,10 +24,10 @@ import (
 	_ "github.com/artamananda/tryout-sample/docs"
 )
 
-const APP_VERSION = "0.10.0"
+const APP_VERSION = "0.11.0"
 
 // @title Tryout Sample
-// @version 0.10.0
+// @version 0.11.0
 // @description API Documentation for Telisik Tryout
 // @termsOfService http://swagger.io/terms/
 // @contact.name Artamananda
@@ -231,6 +231,7 @@ func main() {
 	growthController.Route(app)
 	analyticsController.Route(app)
 	controller.NewNotificationController(notificationService, initConfig).Route(app)
+	controller.NewTestimonialController(&service.TestimonialService{DB: db, UserRepository: &userRepository, Notifier: notificationService}, initConfig).Route(app)
 
 	app.Get("/", func(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusCreated).JSON(model.GeneralResponse{

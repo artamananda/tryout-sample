@@ -1,0 +1,211 @@
+/* Testimonial.css: landing testimonials as a masonry wall of quote cards */
+#testimonials {
+  position: relative;
+  overflow: hidden;
+  padding: 100px 0 90px;
+  background:
+    radial-gradient(60% 50% at 0% 0%, rgba(43, 60, 138, 0.08) 0%, rgba(43, 60, 138, 0) 70%),
+    radial-gradient(50% 45% at 100% 100%, rgba(96, 141, 253, 0.12) 0%, rgba(96, 141, 253, 0) 70%),
+    #f5f7fc;
+}
+
+#testimonials .section-title {
+  margin-bottom: 48px;
+}
+
+#testimonials .section-title p {
+  color: #6b7280;
+}
+
+.tm-wall {
+  column-count: 3;
+  column-gap: 24px;
+}
+
+.tm-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  break-inside: avoid;
+  margin: 0 0 24px;
+  padding: 28px 26px 22px;
+  background: #fff;
+  border: 1px solid #e6eaf4;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(4, 7, 59, 0.04), 0 8px 24px -12px rgba(4, 7, 59, 0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.tm-card:hover {
+  transform: translateY(-4px);
+  border-color: #cfd8f3;
+  box-shadow: 0 2px 4px rgba(4, 7, 59, 0.05), 0 18px 36px -16px rgba(43, 60, 138, 0.28);
+}
+
+/* Accent line on the top edge */
+.tm-card::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 26px;
+  width: 44px;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(to right, var(--primary-color-end), #608dfd);
+}
+
+.tm-quote-mark {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  color: #608dfd;
+  opacity: 0.35;
+}
+
+.tm-message {
+  margin: -8px 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #374151;
+  white-space: pre-line;
+}
+
+.tm-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px dashed #e2e7f2;
+}
+
+.tm-avatar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  padding: 2px;
+  background: linear-gradient(135deg, var(--primary-color-end), #608dfd);
+}
+
+.tm-avatar img,
+.tm-avatar span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  object-fit: cover;
+}
+
+/* No photo: the first letter of the name */
+.tm-avatar span {
+  display: grid;
+  place-items: center;
+  background: var(--primary-color-end);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.tm-identity {
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.tm-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.tm-subtext {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* Collapsed wall: fade out the last row behind the button */
+.tm-wall-wrap {
+  position: relative;
+}
+
+.tm-wall-wrap.is-collapsed::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 140px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(245, 247, 252, 0), #f5f7fc 85%);
+}
+
+.tm-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.tm-more button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 26px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary-color-end);
+  background: #fff;
+  border: 1px solid #cfd8f3;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.tm-more button:hover,
+.tm-more button:focus-visible {
+  color: #fff;
+  background: var(--primary-color-end);
+  border-color: var(--primary-color-end);
+  outline: none;
+}
+
+@media (max-width: 991px) {
+  .tm-wall {
+    column-count: 2;
+    column-gap: 20px;
+  }
+  .tm-card {
+    margin-bottom: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  #testimonials {
+    padding: 72px 0 64px;
+  }
+  .tm-wall {
+    column-count: 1;
+  }
+  .tm-card {
+    padding: 24px 20px 18px;
+  }
+  .tm-message {
+    font-size: 14.5px;
+  }
+  /* Phones start with fewer cards */
+  .tm-wall-wrap.is-collapsed .tm-card:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-card,
+  .tm-card:hover {
+    transition: none;
+    transform: none;
+  }
+}

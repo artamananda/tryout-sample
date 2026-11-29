@@ -29,6 +29,7 @@ import OrderDetailScreen from '../screens/Orders/Detail';
 import SKDResultScreen from '../screens/Tryout/SKDResult';
 import SKDLeaderboardScreen from '../screens/Tryout/SKDLeaderboard';
 import NotificationsScreen from '../screens/Notifications';
+import TestimonialsScreen from '../screens/Testimonials';
 import TryoutReviewScreen from '../screens/Tryout/Review';
 import MyProgramScreen from '../screens/MyProgram';
 import CertificateScreen from '../screens/Certificate';
@@ -167,6 +168,15 @@ const RootNavigator = () => {
             element={
               <PrivateRoute loginPath="/login">
                 <OrderDetailScreen />
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/testimoni"
+            element={
+              <PrivateRoute loginPath="/login">
+                <TestimonialsScreen />
               </PrivateRoute>
             }
           />

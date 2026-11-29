@@ -1,24 +1,50 @@
-/* Header.css */
+/* Header.css: landing hero */
 @keyframes badgePulse {
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.15); opacity: 0.85; }
 }
+
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateY(-10px) rotate(var(--tilt, 0deg)); }
+}
+
+@keyframes heroSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes heroTwinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 0.9; transform: scale(1.1); }
+}
+
+@keyframes heroStrip {
+  to { transform: translateX(-50%); }
+}
+
 .header {
-  padding: 60px 20px;
-  background-color: #fff;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 60px 20px 0;
   min-height: 100vh;
   display: flex;
-  align-items: center;
-  background: linear-gradient(
-    to right,
-    var(--primary-color-start) 0%,
-    var(--primary-color-end) 100%
-  );
+  flex-direction: column;
+  justify-content: center;
+  background:
+    radial-gradient(120% 90% at 85% 10%, rgba(59, 130, 246, 0.35) 0%, rgba(59, 130, 246, 0) 55%),
+    linear-gradient(115deg, var(--primary-color-start) 0%, #0a1452 45%, var(--primary-color-end) 100%);
 }
 
 .header-container {
+  position: relative;
+  z-index: 2;
   max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
+  flex: 1;
+  display: flex;
+  align-items: center;
 }
 
 .header-content {
@@ -28,6 +54,7 @@
   text-align: center;
   gap: 40px;
   margin-top: 40px;
+  width: 100%;
 }
 
 .header-text {
@@ -38,6 +65,30 @@
   margin-top: 20px;
   margin-bottom: 30px;
   color: #fff;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: #fde68a;
+  background: rgba(245, 179, 1, 0.12);
+  border: 1px solid rgba(245, 179, 1, 0.35);
+  backdrop-filter: blur(6px);
+}
+
+.hero-eyebrow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #f5b301;
+  box-shadow: 0 0 0 4px rgba(245, 179, 1, 0.25);
 }
 
 .header-image {
@@ -59,15 +110,270 @@
   margin-top: 24px;
 }
 
+/* ---------------------------------------------------------------- background ornaments */
+
+.hero-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Fine dot grid that fades out toward the edges. */
+.hero-decor-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 75%);
+}
+
+.hero-decor-glow {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(80px);
+}
+
+.hero-decor-glow.is-gold {
+  width: 420px;
+  height: 420px;
+  left: -140px;
+  bottom: 40px;
+  background: rgba(245, 179, 1, 0.28);
+}
+
+.hero-decor-glow.is-blue {
+  width: 520px;
+  height: 520px;
+  right: -120px;
+  top: -160px;
+  background: rgba(37, 99, 235, 0.45);
+}
+
+/* Soft diagonal light across the hero. */
+.hero-decor-beam {
+  position: absolute;
+  top: -20%;
+  left: 30%;
+  width: 40%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+  transform: rotate(18deg);
+}
+
+/* Orbit rings behind the model photo. */
+.hero-decor-rings {
+  position: absolute;
+  width: 760px;
+  height: 760px;
+  right: -110px;
+  top: 50%;
+  margin-top: -420px;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 1.2;
+  animation: heroSpin 120s linear infinite;
+}
+
+.hero-decor-rings .is-dashed {
+  stroke: rgba(245, 179, 1, 0.3);
+  stroke-dasharray: 4 10;
+}
+
+.hero-sparkle {
+  position: absolute;
+  animation: heroTwinkle 4s ease-in-out infinite;
+}
+
+.hero-sparkle.is-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #f5b301;
+  box-shadow: 0 0 12px rgba(245, 179, 1, 0.8);
+}
+
+.hero-sparkle.is-plus {
+  width: 14px;
+  height: 14px;
+}
+
+.hero-sparkle.is-plus::before,
+.hero-sparkle.is-plus::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+}
+
+.hero-sparkle.is-plus::before {
+  width: 14px;
+  height: 2px;
+}
+
+.hero-sparkle.is-plus::after {
+  width: 2px;
+  height: 14px;
+}
+
+/* ---------------------------------------------------------------- model + photo collage */
+
+.hero-visual {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  aspect-ratio: 1 / 1;
+}
+
+.hero-visual-halo {
+  position: absolute;
+  inset: 8%;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.hero-model {
+  position: relative;
+  z-index: 2;
+  display: block;
+  filter: drop-shadow(0 24px 40px rgba(2, 6, 23, 0.45));
+}
+
+/* Activity photos as tilted prints around the model. */
+.hero-photo {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  width: 36%;
+  padding: 6px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(2, 6, 23, 0.4);
+  animation: heroFloat 7s ease-in-out infinite;
+}
+
+.hero-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.hero-photo.is-1 { --tilt: -8deg; left: -14%; top: 4%; animation-delay: 0s; }
+.hero-photo.is-2 { --tilt: 7deg; right: -12%; top: 0%; width: 32%; animation-delay: 1.2s; }
+.hero-photo.is-3 { --tilt: 6deg; left: -10%; bottom: 10%; width: 32%; animation-delay: 2.4s; }
+.hero-photo.is-4 { --tilt: -6deg; right: -16%; bottom: 16%; animation-delay: 3.6s; z-index: 3; }
+
+.hero-chip {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: -2%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 10px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 14px 30px rgba(2, 6, 23, 0.35);
+  white-space: nowrap;
+  text-align: left;
+}
+
+.hero-chip-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #fef3c7;
+  font-size: 18px;
+}
+
+.hero-chip b {
+  display: block;
+  color: #0b1f4d;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.hero-chip small {
+  display: block;
+  color: #64748b;
+  font-size: 11px;
+}
+
+/* ---------------------------------------------------------------- rolling gallery strip */
+
+.hero-strip {
+  position: relative;
+  z-index: 2;
+  margin: 48px -20px 0;
+  padding: 18px 0 26px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.hero-strip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(2, 6, 23, 0) 0%, rgba(2, 6, 23, 0.35) 100%);
+  z-index: -1;
+}
+
+.hero-strip-track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  animation: heroStrip 60s linear infinite;
+}
+
+.hero-strip:hover .hero-strip-track {
+  animation-play-state: paused;
+}
+
+.hero-strip-item {
+  margin: 0;
+  flex: none;
+  width: 210px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.35);
+  opacity: 0.85;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.hero-strip-item:hover {
+  opacity: 1;
+  transform: translateY(-4px);
+}
+
+.hero-strip-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+/* ---------------------------------------------------------------- responsive */
+
 @media (min-width: 768px) {
   .header-buttons {
     flex-direction: row;
     justify-content: start;
   }
-}
 
-/* Media Query for larger screens */
-@media (min-width: 768px) {
   .header-content {
     flex-direction: row;
     text-align: left;
@@ -81,5 +387,70 @@
 
   .header-image {
     flex: 1;
+  }
+}
+
+@media (max-width: 991px) {
+  .hero-decor-rings {
+    width: 560px;
+    height: 560px;
+    right: 50%;
+    margin-right: -280px;
+    top: auto;
+    bottom: 120px;
+    margin-top: 0;
+  }
+
+  .header {
+    padding-top: 96px;
+  }
+
+  /* Keep the prints inside the screen. */
+  .hero-photo { width: 30%; }
+  .hero-photo.is-1 { left: -4%; }
+  .hero-photo.is-2 { right: -2%; }
+  .hero-photo.is-3 { left: -2%; }
+  .hero-photo.is-4 { right: -4%; }
+}
+
+@media (max-width: 575px) {
+  .header {
+    padding-top: 104px;
+  }
+
+  .header-image {
+    max-width: 340px;
+  }
+
+  /* Two prints in the top corners, clear of the faces and shirt logos. */
+  .hero-photo { width: 34%; padding: 4px; border-radius: 10px; }
+  .hero-photo img { border-radius: 7px; }
+  .hero-photo.is-1 { left: -4%; top: -6%; }
+  .hero-photo.is-2 { right: -4%; top: -4%; }
+  .hero-photo.is-3,
+  .hero-photo.is-4 { display: none; }
+
+  .hero-chip { padding: 8px 12px 8px 8px; }
+  .hero-chip-icon { width: 30px; height: 30px; font-size: 15px; }
+
+  .hero-decor-glow.is-gold { width: 260px; height: 260px; }
+  .hero-decor-glow.is-blue { width: 320px; height: 320px; }
+
+  .hero-strip { margin-top: 36px; padding-bottom: 20px; }
+  .hero-strip-item { width: 150px; border-radius: 10px; }
+  .hero-strip-track { gap: 10px; animation-duration: 45s; }
+}
+
+/* People who turn off motion get a still hero. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo,
+  .hero-decor-rings,
+  .hero-sparkle,
+  .hero-strip-track {
+    animation: none !important;
+  }
+
+  .hero-strip {
+    overflow-x: auto;
   }
 }

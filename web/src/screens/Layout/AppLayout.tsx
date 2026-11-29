@@ -10,6 +10,7 @@ import {
   MenuFoldOutlined,
   MenuOutlined,
   MenuUnfoldOutlined,
+  MessageOutlined,
   PlayCircleOutlined,
   ScheduleOutlined,
   ShoppingOutlined,
@@ -44,6 +45,7 @@ const PAGE_TITLES: [string, string][] = [
   ['/pesanan', 'Pesanan Saya'],
   ['/profile', 'Profil Saya'],
   ['/notifikasi', 'Notifikasi'],
+  ['/testimoni', 'Testimoni'],
   ['/sertifikat', 'Sertifikat'],
   ['/program', 'Program']
 ];
@@ -106,7 +108,10 @@ const AppLayout = () => {
             {
               type: 'group',
               label: 'Akun',
-              children: [{ key: '/profile', icon: <IdcardOutlined />, label: 'Profil Saya' }]
+              children: [
+                { key: '/profile', icon: <IdcardOutlined />, label: 'Profil Saya' },
+                { key: '/testimoni', icon: <MessageOutlined />, label: 'Testimoni' }
+              ]
             }
           ]
         : [

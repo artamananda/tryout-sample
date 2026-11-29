@@ -38,6 +38,7 @@ import MentoringScreen from "../screens/ProgramOps/Mentoring";
 import TutorFeesScreen from "../screens/ProgramOps/TutorFees";
 import GuaranteeScreen from "../screens/ProgramOps/Guarantee";
 import BlastScreen from "../screens/Blast";
+import TestimonialsScreen from "../screens/Testimonials";
 
 const RootNavigator = () => {
   return (
@@ -310,6 +311,14 @@ const RootNavigator = () => {
             element={
               <PrivateRoute loginPath="/login">
                 <GuaranteeScreen />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/testimonials"
+            element={
+              <PrivateRoute loginPath="/login">
+                <TestimonialsScreen />
               </PrivateRoute>
             }
           />
