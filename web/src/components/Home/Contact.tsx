@@ -42,46 +42,76 @@ export const Contact = (props: any) => {
     //     }
     //   );
   };
+  // Each contact detail opens the matching app; the text stays as it is.
+  const phoneDigits = props.data
+    ? String(props.data.phone).replace(/\D/g, '')
+    : '';
+  const instagram = props.data
+    ? String(props.data.instagram).replace(/^@/, '')
+    : '';
+  const items = props.data
+    ? [
+        {
+          icon: 'fa fa-map-marker',
+          label: 'Alamat',
+          value: props.data.address,
+          href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(props.data.address)}`
+        },
+        {
+          icon: 'fa fa-phone',
+          label: 'WhatsApp',
+          value: props.data.phone,
+          href: phoneDigits ? `https://wa.me/${phoneDigits}` : undefined
+        },
+        {
+          icon: 'fa fa-envelope-o',
+          label: 'Email',
+          value: props.data.email,
+          href: `mailto:${props.data.email}`
+        },
+        {
+          icon: 'fa fa-instagram',
+          label: 'Instagram',
+          value: props.data.instagram,
+          href: instagram ? `https://instagram.com/${instagram}` : undefined
+        }
+      ]
+    : [];
+
   return (
     <div>
       <div id="contact">
         <div className="container">
-          <div className="section-title">
-            <h2>KONTAK KAMI</h2>
-          </div>
-          <div className=" contact-info">
-            <h3>Informasi Kontak</h3>
-            <div className="contact-item">
-              <p>
-                <span>
-                  <i className="fa fa-map-marker"></i> Alamat
-                </span>
-                {props.data ? props.data.address : 'loading'}
-              </p>
+          <div className="lp-contact">
+            <div className="lp-contact-intro">
+              <div className="section-title">
+                <h2>KONTAK KAMI</h2>
+              </div>
+              <h3>Informasi Kontak</h3>
             </div>
-            <div className="contact-item">
-              <p>
-                <span>
-                  <i className="fa fa-phone"></i> WhatsApp
-                </span>{' '}
-                {props.data ? props.data.phone : 'loading'}
-              </p>
-            </div>
-            <div className="contact-item">
-              <p>
-                <span>
-                  <i className="fa fa-envelope-o"></i> Email
-                </span>{' '}
-                {props.data ? props.data.email : 'loading'}
-              </p>
-            </div>
-            <div className="contact-item">
-              <p>
-                <span>
-                  <i className="fa fa-instagram"></i> Instagram
-                </span>{' '}
-                {props.data ? props.data.instagram : 'loading'}
-              </p>
+            <div className=" contact-info lp-contact-grid">
+              {props.data
+                ? items.map((item) => (
+                    <a
+                      key={item.label}
+                      className="contact-item"
+                      href={item.href}
+                      target={
+                        item.href?.startsWith('http') ? '_blank' : undefined
+                      }
+                      rel="noopener noreferrer"
+                      data-reveal
+                    >
+                      <span className="lp-contact-icon" aria-hidden="true">
+                        <i className={item.icon}></i>
+                      </span>
+                      <p>
+                        <span>{item.label}</span>
+                        {item.value}
+                      </p>
+                    </a>
+                  ))
+                : 'loading'}
             </div>
           </div>
         </div>

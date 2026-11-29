@@ -1,14 +1,8 @@
 import GradientText from './GradientText';
 import Typewriter from 'typewriter-effect';
-import landingData from '../../constants/data.json';
+import { loadGallery, type GalleryItem } from '../../api/landing';
+import useLandingList from '../../hooks/useLandingList';
 import './Header.css';
-
-type GalleryItem = { title: string; smallImage: string };
-
-const gallery: GalleryItem[] = (landingData as { Gallery?: GalleryItem[] }).Gallery || [];
-
-// Photos pinned around the model, one per corner.
-const floatingPhotos = [0, 2, 4, 6].map((index) => gallery[index]).filter(Boolean);
 
 /** Decorative layer behind the hero: dot grid, glows, rings and sparkles. */
 const HeroDecor = () => (
@@ -30,13 +24,17 @@ const HeroDecor = () => (
       ['92%', '20%', 'is-plus'],
       ['88%', '72%', 'is-dot']
     ].map(([left, top, kind], index) => (
-      <span key={index} className={`hero-sparkle ${kind}`} style={{ left, top, animationDelay: `${index * 0.7}s` }} />
+      <span
+        key={index}
+        className={`hero-sparkle ${kind}`}
+        style={{ left, top, animationDelay: `${index * 0.7}s` }}
+      />
     ))}
   </div>
 );
 
 /** Rolling strip of activity photos along the bottom of the hero. */
-const HeroGalleryStrip = () => {
+const HeroGalleryStrip = ({ gallery }: { gallery: GalleryItem[] }) => {
   if (!gallery.length) return null;
   // Rendered twice so the strip loops without a gap.
   const loop = [...gallery, ...gallery];
@@ -44,8 +42,16 @@ const HeroGalleryStrip = () => {
     <div className="hero-strip" aria-label="Galeri kegiatan TELISIK">
       <div className="hero-strip-track">
         {loop.map((item, index) => (
-          <figure className="hero-strip-item" key={index} aria-hidden={index >= gallery.length}>
-            <img src={'/' + item.smallImage} alt={index < gallery.length ? item.title : ''} loading="lazy" />
+          <figure
+            className="hero-strip-item"
+            key={index}
+            aria-hidden={index >= gallery.length}
+          >
+            <img
+              src={item.image_url}
+              alt={index < gallery.length ? item.title : ''}
+              loading="lazy"
+            />
           </figure>
         ))}
       </div>
@@ -54,6 +60,11 @@ const HeroGalleryStrip = () => {
 };
 
 export const Header = (props: any) => {
+  const gallery = useLandingList(loadGallery) || [];
+  // Photos pinned around the model, one per corner.
+  const floatingPhotos = [0, 2, 4, 6]
+    .map((index) => gallery[index])
+    .filter(Boolean);
   return (
     <header id="header" className="header">
       <HeroDecor />
@@ -61,9 +72,12 @@ export const Header = (props: any) => {
         <div className="header-content">
           <div className="header-text">
             <span className="hero-eyebrow">
-              <span className="hero-eyebrow-dot" /> Platform belajar SKD CPNS & UTBK
+              <span className="hero-eyebrow-dot" /> Platform belajar SKD CPNS &
+              UTBK
             </span>
-            <GradientText>{props.data ? props.data.title : 'Loading'}</GradientText>
+            <GradientText>
+              {props.data ? props.data.title : 'Loading'}
+            </GradientText>
             <div
               style={{
                 color: '#fff',
@@ -110,7 +124,10 @@ export const Header = (props: any) => {
                 >
                   NEW
                 </span>
-                <a href="/bank-soal/skd-cpns" className="btn btn-custom page-scroll">
+                <a
+                  href="/bank-soal/skd-cpns"
+                  className="btn btn-custom page-scroll"
+                >
                   BANK SOAL SKD CPNS
                 </a>
               </div>
@@ -121,11 +138,19 @@ export const Header = (props: any) => {
             <div className="hero-visual">
               <div className="hero-visual-halo" aria-hidden="true" />
               {floatingPhotos.map((item, index) => (
-                <figure key={item.smallImage} className={`hero-photo is-${index + 1}`} aria-hidden="true">
-                  <img src={'/' + item.smallImage} alt="" loading="lazy" />
+                <figure
+                  key={item.gallery_id}
+                  className={`hero-photo is-${index + 1}`}
+                  aria-hidden="true"
+                >
+                  <img src={item.image_url} alt="" loading="lazy" />
                 </figure>
               ))}
-              <img src={'/img/model.png'} alt="Tutor TELISIK" className="responsive-img hero-model" />
+              <img
+                src={'/img/model.png'}
+                alt="Tutor TELISIK"
+                className="responsive-img hero-model"
+              />
               <div className="hero-chip" aria-hidden="true">
                 <span className="hero-chip-icon">📸</span>
                 <span>
@@ -137,7 +162,7 @@ export const Header = (props: any) => {
           </div>
         </div>
       </div>
-      <HeroGalleryStrip />
+      <HeroGalleryStrip gallery={gallery} />
     </header>
   );
 };

@@ -231,6 +231,9 @@ func main() {
 	growthController.Route(app)
 	analyticsController.Route(app)
 	controller.NewNotificationController(notificationService, initConfig).Route(app)
+	controller.NewLandingController(&service.LandingService{DB: db, Upload: func(request model.UploadFileRequest) (string, error) {
+		return helper.UploadFile(uploader, request)
+	}}, initConfig).Route(app)
 	controller.NewInformationController(&service.InformationService{DB: db}, initConfig).Route(app)
 	controller.NewTestimonialController(&service.TestimonialService{DB: db, UserRepository: &userRepository, Notifier: notificationService}, initConfig).Route(app)
 

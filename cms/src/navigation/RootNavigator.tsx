@@ -40,6 +40,8 @@ import GuaranteeScreen from "../screens/ProgramOps/Guarantee";
 import BlastScreen from "../screens/Blast";
 import TestimonialsScreen from "../screens/Testimonials";
 import InformationScreen from "../screens/Information";
+import GalleryScreen from "../screens/Gallery";
+import TeamScreen from "../screens/Team";
 
 const RootNavigator = () => {
   return (
@@ -320,6 +322,22 @@ const RootNavigator = () => {
             element={
               <PrivateRoute loginPath="/login">
                 <TestimonialsScreen />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/gallery"
+            element={
+              <PrivateRoute loginPath="/login">
+                <GalleryScreen />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/team"
+            element={
+              <PrivateRoute loginPath="/login">
+                <TeamScreen />
               </PrivateRoute>
             }
           />

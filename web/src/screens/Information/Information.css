@@ -1,54 +1,95 @@
-/* Informasi page: a list of documents (mostly Google Drive) */
+/* Informasi page: one wide panel, a row per document (like the CMS table) */
 .tl-info-page {
-  max-width: 880px;
   width: 100%;
-  margin: 0 auto;
 }
 
-.info-filter {
-  align-self: flex-start;
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-.info-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.info-card {
-  display: flex;
-  gap: 18px;
-  padding: 22px 24px;
+.info-panel {
   background: #fff;
   border: 1px solid #e6eaf4;
   border-radius: 16px;
   box-shadow: 0 1px 2px rgba(4, 7, 59, 0.04);
+  overflow: hidden;
+}
+
+.info-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 18px 28px;
+  border-bottom: 1px solid #eef1f7;
+  background: #fafbfe;
+}
+
+.info-panel-head > div:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.info-panel-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.info-panel-count {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.info-filter {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.info-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 28px;
+  border-bottom: 1px solid #eef1f7;
   scroll-margin-top: 96px;
   transition:
-    border-color 0.2s ease,
+    background 0.2s ease,
     box-shadow 0.2s ease;
 }
 
-.info-card.is-pinned {
-  border-color: #c7d7fe;
-  background: linear-gradient(180deg, #f5f8ff 0%, #fff 60%);
+.info-row:last-child {
+  border-bottom: 0;
 }
 
-.info-card.is-focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+.info-row:hover {
+  background: #fafbfe;
+}
+
+.info-row.is-pinned {
+  background: linear-gradient(90deg, #f3f7ff 0%, #fff 70%);
+  box-shadow: inset 3px 0 0 #2563eb;
+}
+
+.info-row.is-focus {
+  background: #eef4ff;
+  box-shadow:
+    inset 3px 0 0 #2563eb,
+    inset 0 0 0 2px rgba(37, 99, 235, 0.25);
+}
+
+/* Skeleton rows have no icon/actions columns */
+.info-row > .ant-skeleton {
+  grid-column: 1 / -1;
 }
 
 .info-icon {
-  flex: none;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  font-size: 22px;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  font-size: 26px;
   color: #2563eb;
   background: #eef3ff;
 }
@@ -68,7 +109,6 @@
 
 .info-body {
   min-width: 0;
-  flex: 1;
 }
 
 .info-meta {
@@ -86,7 +126,7 @@
 
 .info-title {
   margin: 8px 0 0;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
   line-height: 1.4;
   color: #111827;
@@ -94,8 +134,9 @@
 }
 
 .info-desc {
-  margin: 8px 0 0;
-  font-size: 14.5px;
+  margin: 6px 0 0;
+  max-width: 900px;
+  font-size: 15px;
   line-height: 1.65;
   color: #4b5563;
   white-space: pre-line;
@@ -104,9 +145,14 @@
 
 .info-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
   gap: 8px;
-  margin-top: 16px;
+  min-width: 210px;
+}
+
+.info-empty {
+  padding: 48px 24px;
 }
 
 .info-preview iframe {
@@ -124,18 +170,50 @@
   color: #6b7280;
 }
 
+/* Tablet: actions move under the text */
+@media (max-width: 991px) {
+  .info-row {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 16px 18px;
+    align-items: start;
+  }
+  .info-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
+  }
+  .info-actions {
+    grid-column: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+}
+
 @media (max-width: 600px) {
-  .info-card {
-    gap: 14px;
-    padding: 18px 16px;
+  .info-panel-head,
+  .info-row {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .info-row {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 12px 14px;
   }
   .info-icon {
     width: 40px;
     height: 40px;
     font-size: 18px;
+    border-radius: 10px;
   }
   .info-title {
     font-size: 16px;
+  }
+  .info-desc {
+    font-size: 14px;
+  }
+  .info-actions {
+    grid-column: 1 / -1;
   }
   .info-actions .ant-btn {
     flex: 1 1 auto;

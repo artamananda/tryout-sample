@@ -15,6 +15,8 @@ import { Contact } from '../../components/Home/Contact';
 import JsonData from '../../constants/data.json';
 import SmoothScroll from 'smooth-scroll';
 import './Home.css';
+import '../../components/Home/Landing.css';
+import useReveal from '../../hooks/useReveal';
 import ScrollToHash from '../../components/Home/ScrollToHash';
 
 export const scroll = new SmoothScroll('a[href*="#"]', {
@@ -24,6 +26,7 @@ export const scroll = new SmoothScroll('a[href*="#"]', {
 
 const HomeScreen = () => {
   const landingReady = useLandingStyles();
+  useReveal(landingReady);
   const [landingPageData, setLandingPageData] = useState<any>({});
   useEffect(() => {
     setLandingPageData(JsonData);
@@ -43,9 +46,9 @@ const HomeScreen = () => {
       <About data={landingPageData.About} />
       <Services data={landingPageData.Services} />
       <ELibraryBanner />
-      <Gallery data={landingPageData.Gallery} />
+      <Gallery />
       <Testimonials />
-      <Team data={landingPageData.Team} />
+      <Team />
       <Contact data={landingPageData.Contact} />
     </div>
   );

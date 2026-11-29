@@ -73,36 +73,42 @@ const InformationScreen = () => {
         subtitle="Dokumen dan pengumuman terbaru, seperti formasi CPNS dan informasi umum seleksi."
       />
 
-      {categories.length > 1 && (
-        <Segmented
-          className="info-filter"
-          value={category}
-          onChange={(value) => setCategory(String(value))}
-          options={[
-            { label: 'Semua', value: ALL },
-            ...categories.map((name) => ({ label: name, value: name }))
-          ]}
-        />
-      )}
+      <section className="info-panel">
+        <header className="info-panel-head">
+          <div>
+            <h2 className="info-panel-title">Dokumen terbaru</h2>
+            {posts && (
+              <span className="info-panel-count">{visible.length} dokumen</span>
+            )}
+          </div>
+          {categories.length > 1 && (
+            <Segmented
+              className="info-filter"
+              value={category}
+              onChange={(value) => setCategory(String(value))}
+              options={[
+                { label: 'Semua', value: ALL },
+                ...categories.map((name) => ({ label: name, value: name }))
+              ]}
+            />
+          )}
+        </header>
 
-      {!posts ? (
-        <div className="info-list">
-          {[0, 1, 2].map((index) => (
-            <div key={index} className="info-card">
+        {!posts ? (
+          [0, 1, 2].map((index) => (
+            <div key={index} className="info-row">
               <Skeleton active avatar paragraph={{ rows: 2 }} />
             </div>
-          ))}
-        </div>
-      ) : visible.length ? (
-        <div className="info-list">
-          {visible.map((post) => {
+          ))
+        ) : visible.length ? (
+          visible.map((post) => {
             const drive = parseDriveLink(post.link_url);
             const kind = KIND[drive.kind];
             return (
               <article
                 key={post.information_id}
                 id={`info-${post.information_id}`}
-                className={`info-card${post.is_pinned ? ' is-pinned' : ''}${focusId === post.information_id ? ' is-focus' : ''}`}
+                className={`info-row${post.is_pinned ? ' is-pinned' : ''}${focusId === post.information_id ? ' is-focus' : ''}`}
               >
                 <div
                   className={`info-icon kind-${drive.kind}`}
@@ -121,48 +127,51 @@ const InformationScreen = () => {
                     <span>
                       {dayjs(post.published_at).format('D MMMM YYYY')}
                     </span>
+                    <span className="info-kind">· {kind.label}</span>
                   </div>
-                  <h2 className="info-title">{post.title}</h2>
+                  <h3 className="info-title">{post.title}</h3>
                   {post.description && (
                     <p className="info-desc">{post.description}</p>
                   )}
-                  <div className="info-actions">
+                </div>
+                <div className="info-actions">
+                  <Button
+                    type="primary"
+                    size="large"
+                    icon={kind.icon}
+                    href={post.link_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {post.link_label ||
+                      (drive.kind === 'link'
+                        ? 'Buka tautan'
+                        : 'Buka di Google Drive')}
+                  </Button>
+                  {drive.previewUrl && (
                     <Button
-                      type="primary"
-                      icon={kind.icon}
-                      href={post.link_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      size="large"
+                      icon={<EyeOutlined />}
+                      onClick={() =>
+                        setPreview({
+                          title: post.title,
+                          url: drive.previewUrl!
+                        })
+                      }
                     >
-                      {post.link_label ||
-                        (drive.kind === 'link'
-                          ? 'Buka tautan'
-                          : 'Buka di Google Drive')}
+                      Lihat di sini
                     </Button>
-                    {drive.previewUrl && (
-                      <Button
-                        icon={<EyeOutlined />}
-                        onClick={() =>
-                          setPreview({
-                            title: post.title,
-                            url: drive.previewUrl!
-                          })
-                        }
-                      >
-                        Lihat di sini
-                      </Button>
-                    )}
-                  </div>
+                  )}
                 </div>
               </article>
             );
-          })}
-        </div>
-      ) : (
-        <div className="info-card">
-          <Empty description="Belum ada informasi. Nantikan pengumuman terbaru di sini." />
-        </div>
-      )}
+          })
+        ) : (
+          <div className="info-empty">
+            <Empty description="Belum ada informasi. Nantikan pengumuman terbaru di sini." />
+          </div>
+        )}
+      </section>
 
       <Modal
         open={Boolean(preview)}
