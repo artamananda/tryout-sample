@@ -3,6 +3,8 @@ import { httpRequest } from "../helpers/api";
 export type InformationPost = {
   information_id: string;
   title: string;
+  /** Page address on the web: /informasi/<slug>. */
+  slug: string;
   category: string;
   description: string;
   link_url: string;
@@ -16,6 +18,8 @@ export type InformationPost = {
 
 export type InformationInput = {
   title: string;
+  /** Empty: made from the title (new) or kept (existing). */
+  slug: string;
   category: string;
   description: string;
   link_url: string;

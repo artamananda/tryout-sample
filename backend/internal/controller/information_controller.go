@@ -20,6 +20,7 @@ func NewInformationController(informationService *service.InformationService, co
 func (controller InformationController) Route(app *fiber.App) {
 	adminOnly := middleware.AuthenticateJWT([]string{middleware.RoleAdmin}, controller.Config)
 	app.Get("/v1/api/public/information", controller.PublicList)
+	app.Get("/v1/api/public/information/:slug", controller.PublicDetail)
 	app.Get("/v1/api/admin/information", adminOnly, controller.AdminList)
 	app.Post("/v1/api/admin/information", adminOnly, controller.Create)
 	app.Put("/v1/api/admin/information/:id", adminOnly, controller.Update)
@@ -114,4 +115,19 @@ func (controller InformationController) Delete(c *fiber.Ctx) error {
 		return err
 	}
 	return success(c, fiber.StatusOK, map[string]bool{"deleted": true})
+}
+
+// PublicDetail returns one published document by its slug.
+// @Summary Informasi document by slug
+// @Tags Information
+// @Produce json
+// @Param slug path string true "Slug, e.g. rincian-formasi-cpns-2026"
+// @Success 200 {object} model.GeneralResponse
+// @Router /public/information/{slug} [get]
+func (controller InformationController) PublicDetail(c *fiber.Ctx) error {
+	post, err := controller.InformationService.FindPublished(c.Context(), c.Params("slug"))
+	if err != nil {
+		return err
+	}
+	return success(c, fiber.StatusOK, post)
 }

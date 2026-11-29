@@ -36,7 +36,7 @@ const blastDraftFor = (post: InformationPost) => {
       `<p>Ada informasi baru untukmu: <strong>${escapeHtml(post.title)}</strong>.</p>` +
       (description ? `<p>${escapeHtml(description).replace(/\n/g, "<br>")}</p>` : "") +
       `<p>Buka halaman Informasi TELISIK untuk melihat dokumennya.</p>`,
-    link_url: `/informasi#info-${post.information_id}`,
+    link_url: `/informasi/${post.slug}`,
     link_label: "Lihat informasi",
     channels: ["web", "email"],
   };
@@ -69,6 +69,7 @@ const InformationScreen = () => {
     const current = post === "new" ? undefined : post;
     form.setFieldsValue({
       title: current?.title || "",
+      slug: current?.slug || "",
       category: current?.category || "",
       description: current?.description || "",
       link_url: current?.link_url || "",
@@ -81,6 +82,7 @@ const InformationScreen = () => {
 
   const toInput = (values: FormValues): InformationInput => ({
     ...values,
+    slug: (values.slug || "").trim(),
     category: values.category || "",
     description: values.description || "",
     link_label: values.link_label || "",
@@ -120,6 +122,7 @@ const InformationScreen = () => {
     try {
       await apiUpdateInformation(post.information_id, {
         title: post.title,
+        slug: post.slug,
         category: post.category,
         description: post.description,
         link_url: post.link_url,
@@ -167,6 +170,9 @@ const InformationScreen = () => {
             {post.category && <Tag style={{ margin: 0 }}>{post.category}</Tag>}
           </Space>
           <div style={{ fontWeight: 600 }}>{post.title}</div>
+          <Text type="secondary" copyable={{ text: `/informasi/${post.slug}`, tooltips: ["Salin alamat", "Disalin"] }} style={{ fontSize: 12 }}>
+            /informasi/{post.slug}
+          </Text>
           {post.description && (
             <Paragraph type="secondary" style={{ margin: 0, fontSize: 12 }} ellipsis={{ rows: 2, tooltip: post.description }}>
               {post.description}
@@ -262,6 +268,21 @@ const InformationScreen = () => {
         <Form form={form} layout="vertical" requiredMark="optional">
           <Form.Item name="title" label="Judul" rules={[{ required: true, whitespace: true, message: "Judul wajib diisi" }, { max: 150 }]}>
             <Input placeholder="Contoh: Rincian Formasi CPNS 2026" />
+          </Form.Item>
+          <Form.Item
+            name="slug"
+            label="Alamat halaman"
+            extra={
+              editing === "new"
+                ? "Boleh dikosongkan: dibuat otomatis dari judul, mis. rincian-formasi-cpns-2026."
+                : "Hati-hati mengubahnya: link yang sudah dibagikan atau di-blast akan tidak berlaku."
+            }
+            rules={[
+              { max: 80, message: "Maksimal 80 karakter" },
+              { pattern: /^[a-z0-9]+(-[a-z0-9]+)*$/, message: "Hanya huruf kecil, angka, dan tanda hubung (-)" },
+            ]}
+          >
+            <Input addonBefore="/informasi/" placeholder="otomatis dari judul" />
           </Form.Item>
           <Form.Item name="link_url" label="Link dokumen" extra="Link Google Drive (file, folder, Docs, atau Sheets). Pastikan aksesnya “Siapa saja yang memiliki link”." rules={[{ required: true, message: "Link wajib diisi" }, { type: "url", message: "Masukkan alamat lengkap, diawali https://" }]}>
             <Input placeholder="https://drive.google.com/..." />

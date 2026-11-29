@@ -219,3 +219,111 @@
     flex: 1 1 auto;
   }
 }
+
+/* ---------- List titles link to the post's page ---------- */
+.info-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.info-title a:hover,
+.info-title a:focus-visible {
+  color: #2563eb;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Detail page: /informasi/<slug> ---------- */
+.info-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #2563eb;
+}
+.info-detail {
+  padding: 0;
+}
+.info-detail > .ant-skeleton,
+.info-detail > .ant-result {
+  padding: 28px;
+}
+.info-detail-head {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 24px;
+  padding: 28px;
+  border-bottom: 1px solid #eef1f7;
+}
+.info-detail-head .info-icon {
+  width: 64px;
+  height: 64px;
+  font-size: 30px;
+}
+.info-detail-title {
+  margin: 8px 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+.info-embed {
+  padding: 20px 28px 24px;
+  background: #fafbfe;
+}
+.info-embed iframe {
+  display: block;
+  width: 100%;
+  height: min(78vh, 900px);
+  border: 1px solid #e6eaf4;
+  border-radius: 12px;
+  background: #fff;
+}
+.info-embed .info-preview-note {
+  margin-top: 12px;
+}
+
+@media (max-width: 991px) {
+  .info-detail-head {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+  .info-detail-head .info-icon {
+    width: 52px;
+    height: 52px;
+    font-size: 24px;
+  }
+  .info-detail-head .info-actions {
+    grid-column: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .info-detail-title {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 600px) {
+  .info-detail-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 20px 16px;
+  }
+  .info-detail-head .info-icon {
+    display: none;
+  }
+  .info-detail-head .info-actions {
+    grid-column: 1;
+  }
+  .info-detail-title {
+    font-size: 20px;
+  }
+  .info-embed {
+    padding: 14px 12px 18px;
+  }
+  .info-embed iframe {
+    height: 70vh;
+  }
+}

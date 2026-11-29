@@ -1,33 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Empty, Modal, Segmented, Skeleton, Tag } from 'antd';
-import {
-  EyeOutlined,
-  FileOutlined,
-  FileTextOutlined,
-  FolderOpenOutlined,
-  FundProjectionScreenOutlined,
-  LinkOutlined,
-  PushpinFilled,
-  TableOutlined
-} from '@ant-design/icons';
-import { useLocation } from 'react-router-dom';
+import { EyeOutlined, PushpinFilled } from '@ant-design/icons';
+import { Link, useLocation } from 'react-router-dom';
 import dayjs from 'dayjs';
 import PageHeader from '../../components/kit/PageHeader';
 import { getInformation, type InformationPost } from '../../api/information';
-import { parseDriveLink, type DriveKind } from '../../helpers/googleDrive';
+import { parseDriveLink } from '../../helpers/googleDrive';
+import { KIND, openLabel } from './kinds';
 import './Information.css';
-
-const KIND: Record<DriveKind, { icon: JSX.Element; label: string }> = {
-  folder: { icon: <FolderOpenOutlined />, label: 'Folder Google Drive' },
-  file: { icon: <FileOutlined />, label: 'File Google Drive' },
-  document: { icon: <FileTextOutlined />, label: 'Google Docs' },
-  spreadsheet: { icon: <TableOutlined />, label: 'Google Sheets' },
-  presentation: {
-    icon: <FundProjectionScreenOutlined />,
-    label: 'Google Slides'
-  },
-  link: { icon: <LinkOutlined />, label: 'Tautan' }
-};
 
 const ALL = '__all__';
 
@@ -129,7 +109,9 @@ const InformationScreen = () => {
                     </span>
                     <span className="info-kind">· {kind.label}</span>
                   </div>
-                  <h3 className="info-title">{post.title}</h3>
+                  <h3 className="info-title">
+                    <Link to={`/informasi/${post.slug}`}>{post.title}</Link>
+                  </h3>
                   {post.description && (
                     <p className="info-desc">{post.description}</p>
                   )}
@@ -143,10 +125,7 @@ const InformationScreen = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {post.link_label ||
-                      (drive.kind === 'link'
-                        ? 'Buka tautan'
-                        : 'Buka di Google Drive')}
+                    {openLabel(post.link_label, drive.kind)}
                   </Button>
                   {drive.previewUrl && (
                     <Button
