@@ -24,7 +24,7 @@ import { BellOutlined, MailOutlined, NotificationOutlined, SendOutlined, TeamOut
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import dayjs from "dayjs";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import PageHeader from "../../components/kit/PageHeader";
 import WeeklyReportScreen from "../ProgramOps/WeeklyReport";
 import {
@@ -68,7 +68,11 @@ const htmlToText = (html: string) => {
 
 /** Compose and send a blast: web notification and/or designed email. */
 const ComposeBlast = ({ onSent }: { onSent: () => void }) => {
-  const [form, setForm] = useState<BlastRequest>(EMPTY_FORM);
+  // Other pages (e.g. Informasi) can open this form pre-filled:
+  // navigate("/blast", { state: { blastDraft: {...} } }).
+  const location = useLocation();
+  const draft = (location.state as { blastDraft?: Partial<BlastRequest> } | null)?.blastDraft;
+  const [form, setForm] = useState<BlastRequest>(() => ({ ...EMPTY_FORM, ...draft }));
   const [programs, setPrograms] = useState<{ program_id: string; name: string }[]>([]);
   const [packages, setPackages] = useState<PackageProps[]>([]);
   const [counts, setCounts] = useState<{ recipients: number; email_recipients: number }>();

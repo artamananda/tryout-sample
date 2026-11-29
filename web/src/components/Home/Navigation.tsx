@@ -70,6 +70,10 @@ export const Navigation = (props: any) => {
 
   const secondaryMenuItems: MenuProps['items'] = [
     {
+      key: 'informasi',
+      label: <a href="/informasi">Informasi</a>
+    },
+    {
       key: 'portfolio',
       label: <a href="/#portfolio">Galeri</a>
     },

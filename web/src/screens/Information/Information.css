@@ -1,0 +1,143 @@
+/* Informasi page: a list of documents (mostly Google Drive) */
+.tl-info-page {
+  max-width: 880px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.info-filter {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.info-card {
+  display: flex;
+  gap: 18px;
+  padding: 22px 24px;
+  background: #fff;
+  border: 1px solid #e6eaf4;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(4, 7, 59, 0.04);
+  scroll-margin-top: 96px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.info-card.is-pinned {
+  border-color: #c7d7fe;
+  background: linear-gradient(180deg, #f5f8ff 0%, #fff 60%);
+}
+
+.info-card.is-focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+.info-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 22px;
+  color: #2563eb;
+  background: #eef3ff;
+}
+
+.info-icon.kind-folder {
+  color: #b7791f;
+  background: #fef6e4;
+}
+.info-icon.kind-spreadsheet {
+  color: #15803d;
+  background: #e9f8ef;
+}
+.info-icon.kind-presentation {
+  color: #c2410c;
+  background: #fff1e8;
+}
+
+.info-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.info-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.info-meta .ant-tag {
+  margin: 0;
+}
+
+.info-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+
+.info-desc {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #4b5563;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.info-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.info-preview iframe {
+  display: block;
+  width: 100%;
+  height: min(72vh, 760px);
+  border: 0;
+  border-radius: 10px;
+  background: #f5f7fc;
+}
+
+.info-preview-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+@media (max-width: 600px) {
+  .info-card {
+    gap: 14px;
+    padding: 18px 16px;
+  }
+  .info-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+  .info-title {
+    font-size: 16px;
+  }
+  .info-actions .ant-btn {
+    flex: 1 1 auto;
+  }
+}

@@ -30,6 +30,7 @@ import SKDResultScreen from '../screens/Tryout/SKDResult';
 import SKDLeaderboardScreen from '../screens/Tryout/SKDLeaderboard';
 import NotificationsScreen from '../screens/Notifications';
 import TestimonialsScreen from '../screens/Testimonials';
+import InformationScreen from '../screens/Information';
 import TryoutReviewScreen from '../screens/Tryout/Review';
 import MyProgramScreen from '../screens/MyProgram';
 import CertificateScreen from '../screens/Certificate';
@@ -141,6 +142,7 @@ const RootNavigator = () => {
           />
 
           {/* Price lists are public so links from ads work without login. */}
+          <Route path="/informasi" element={<InformationScreen />} />
           <Route path="/paket" element={<CurrentPackagesRedirect />} />
           <Route path="/program/:programId/paket" element={<PackagesScreen />} />
           <Route path="/sertifikat/:number" element={<CertificateScreen />} />

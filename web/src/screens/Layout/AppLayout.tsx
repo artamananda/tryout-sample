@@ -5,6 +5,7 @@ import {
   DashboardOutlined,
   FileTextOutlined,
   IdcardOutlined,
+  InfoCircleOutlined,
   LoginOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
@@ -46,6 +47,7 @@ const PAGE_TITLES: [string, string][] = [
   ['/profile', 'Profil Saya'],
   ['/notifikasi', 'Notifikasi'],
   ['/testimoni', 'Testimoni'],
+  ['/informasi', 'Informasi'],
   ['/sertifikat', 'Sertifikat'],
   ['/program', 'Program']
 ];
@@ -93,7 +95,8 @@ const AppLayout = () => {
                     { key: '/bank-soal/skd-cpns', label: 'SKD CPNS' }
                   ]
                 },
-                { key: '/learning-video', icon: <PlayCircleOutlined />, label: 'Learning Video' }
+                { key: '/learning-video', icon: <PlayCircleOutlined />, label: 'Learning Video' },
+                { key: '/informasi', icon: <InfoCircleOutlined />, label: 'Informasi' }
               ]
             },
             {
@@ -128,7 +131,8 @@ const AppLayout = () => {
                     { key: '/bank-soal/skd-cpns', label: 'SKD CPNS' }
                   ]
                 },
-                { key: '/paket', icon: <ShoppingOutlined />, label: 'Paket SKD CPNS' }
+                { key: '/paket', icon: <ShoppingOutlined />, label: 'Paket SKD CPNS' },
+                { key: '/informasi', icon: <InfoCircleOutlined />, label: 'Informasi' }
               ]
             },
             {
