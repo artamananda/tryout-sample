@@ -40,6 +40,9 @@ func (service *BankSoalService) Create(ctx context.Context, request model.Create
 	}
 
 	normalizedOptions := normalizeOptions(request.Options)
+	if err := validateDistinctOptions(normalizedOptions); err != nil {
+		return model.BankSoalResponse{}, err
+	}
 	correctAnswer := normalizeCorrectAnswer(request.CorrectAnswer, normalizedOptions)
 	optionScores, err := normalizeOptionScores(request.OptionScores, normalizedOptions)
 	if err != nil {
@@ -88,6 +91,9 @@ func (service *BankSoalService) CreateBatch(ctx context.Context, request model.C
 		}
 
 		normalizedOptions := normalizeOptions(q.Options)
+		if err := validateDistinctOptions(normalizedOptions); err != nil {
+			return nil, err
+		}
 		correctAnswer := normalizeCorrectAnswer(q.CorrectAnswer, normalizedOptions)
 		optionScores, err := normalizeOptionScores(q.OptionScores, normalizedOptions)
 		if err != nil {
@@ -222,6 +228,9 @@ func (service *BankSoalService) Update(ctx context.Context, id string, request m
 	}
 
 	normalizedOptions := normalizeOptions(request.Options)
+	if err := validateDistinctOptions(normalizedOptions); err != nil {
+		return model.BankSoalResponse{}, err
+	}
 	correctAnswer := normalizeCorrectAnswer(request.CorrectAnswer, normalizedOptions)
 
 	bankSoal.Type = request.Type

@@ -22,6 +22,7 @@ import { Avatar, Button, Drawer, Dropdown, Grid, Layout, Menu, Modal, Spin } fro
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthUser, useIsAuthenticated, useSignOut } from 'react-auth-kit';
 import { VerifiedMark } from '../../components/kit/UserBadges';
+import NotificationBell from '../../components/Notifications/NotificationBell';
 import logoWordmark from '../../assets/logo-wordmark.png';
 import logoIcon from '../../assets/logo-icon.png';
 import FooterCopyright from '../../components/Footer';
@@ -42,6 +43,7 @@ const PAGE_TITLES: [string, string][] = [
   ['/paket', 'Paket SKD CPNS'],
   ['/pesanan', 'Pesanan Saya'],
   ['/profile', 'Profil Saya'],
+  ['/notifikasi', 'Notifikasi'],
   ['/sertifikat', 'Sertifikat'],
   ['/program', 'Program']
 ];
@@ -221,6 +223,7 @@ const AppLayout = () => {
             onClick={() => (isMobile ? setDrawerOpen(true) : setCollapsed((value) => !value))}
           />
           <div className="tl-header-title">{title}</div>
+          {user && <NotificationBell />}
           {user ? (
             <Dropdown menu={{ items: userMenu }} trigger={['click']} placement="bottomRight">
               <div className="tl-header-user" role="button" tabIndex={0}>

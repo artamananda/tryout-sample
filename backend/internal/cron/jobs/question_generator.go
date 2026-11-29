@@ -192,6 +192,14 @@ var skdQuestionTypes = map[string]skdTypeConfig{
 			"Sejarah Indonesia: Orde Lama, Orde Baru, Reformasi, dan Pelajarannya",
 			"Nasionalisme dan Bela Negara: Cinta Tanah Air dalam Konteks Kekinian",
 			"Integritas, Anti-Korupsi, dan Penyelenggaraan Negara yang Bersih",
+			// Materi hafalan (text book) yang sering keluar di SKD
+			"Hafalan: Sidang BPUPKI, Piagam Jakarta, dan Sidang PPKI (tokoh, tanggal, rumusan)",
+			"Hafalan: Pasal-pasal UUD 1945 tentang Lembaga Negara (MPR, DPR, DPD, Presiden, MA, MK, KY, BPK)",
+			"Hafalan: Organisasi Pergerakan Nasional, Sumpah Pemuda, dan Tokoh Pendirinya",
+			"Hafalan: Lambang, Bendera, Bahasa, dan Lagu Kebangsaan (UU No. 24 Tahun 2009)",
+			"Hafalan: Isi Sila dan Butir-butir Pengamalan Pancasila",
+			"Hafalan: Peristiwa Sekitar Proklamasi (Rengasdengklok, Perumusan Teks, Tokoh)",
+			"Hafalan: Undang-undang Penting (ASN, Pemilu, Otonomi Daerah, Tipikor) beserta Nomor dan Tahunnya",
 		},
 	},
 	"tiu": {
@@ -261,11 +269,69 @@ func (j *QuestionGenerator) Run() error {
 	return nil
 }
 
+// FiguralTypeCode is the manual-trigger code for picture-only TIU questions.
+const FiguralTypeCode = "tiu-figural"
+
+// figuralShare is the part of each TIU batch drawn as picture questions
+// (rotation, reflection, picture series).
+func figuralShare(count int) int {
+	if count <= 1 {
+		return count
+	}
+	return (count*2 + 4) / 5
+}
+
+// saveFiguralQuestions draws n figural TIU questions and stores them as drafts.
+func (j *QuestionGenerator) saveFiguralQuestions(ctx context.Context, n int) int {
+	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
+	saved := 0
+	for i := 0; i < n; i++ {
+		q := NewFiguralQuestion(rng, FiguralKinds[rng.Intn(len(FiguralKinds))])
+		isOptions := true
+		bankSoal := entity.BankSoal{
+			BankSoalID:    uuid.New(),
+			Type:          "tiu",
+			Text:          q.Text,
+			ImageUrl:      q.ImageURL,
+			IsOptions:     &isOptions,
+			Options:       q.Options,
+			CorrectAnswer: q.CorrectAnswer,
+			Explanation:   q.Explanation,
+			Topic:         q.Topic,
+			Difficulty:    "sedang",
+			IsAIGenerated: true,
+			Status:        entity.BankSoalStatusDraft,
+			CreatedAt:     time.Now(),
+			UpdatedAt:     time.Now(),
+		}
+		if _, err := j.bankSoalRepo.Create(ctx, bankSoal); err != nil {
+			log.Printf("[QuestionGenerator] Failed to save figural question: %v", err)
+			continue
+		}
+		saved++
+	}
+	return saved
+}
+
 // RunForType generates questions for a specific subtest type (manual trigger).
 // Returns the number of questions saved.
 func (j *QuestionGenerator) RunForType(typeCode string, count int) (int, error) {
 	ctx := context.Background()
+	if typeCode == FiguralTypeCode {
+		// Drawn in code: no AI key needed.
+		return j.saveFiguralQuestions(ctx, count), nil
+	}
 	category := entity.GetCategoryFromType(typeCode)
+
+	// TIU batches mix in picture questions, which the AI cannot draw.
+	figuralSaved := 0
+	if typeCode == "tiu" {
+		figuralSaved = j.saveFiguralQuestions(ctx, figuralShare(count))
+		count -= figuralSaved
+		if count <= 0 {
+			return figuralSaved, nil
+		}
+	}
 
 	aiClient := j.buildAIClient(ctx, category)
 	if !aiClient.IsConfigured() {
@@ -343,8 +409,8 @@ func (j *QuestionGenerator) RunForType(typeCode string, count int) (int, error) 
 		}
 	}
 
-	log.Printf("[QuestionGenerator] Manual trigger done: saved %d/%d for %s", saved, len(questions), typeCode)
-	return saved, nil
+	log.Printf("[QuestionGenerator] Manual trigger done: saved %d/%d for %s (+%d figural)", saved, len(questions), typeCode, figuralSaved)
+	return saved + figuralSaved, nil
 }
 
 func (j *QuestionGenerator) runForCategory(ctx context.Context, category string) error {
@@ -449,6 +515,9 @@ func (j *QuestionGenerator) runForCategory(ctx context.Context, category string)
 			} else {
 				saved++
 			}
+		}
+		if typeCode == "tiu" {
+			saved += j.saveFiguralQuestions(ctx, figuralShare(QUESTIONS_PER_BATCH))
 		}
 		totalGenerated += saved
 		log.Printf("[QuestionGenerator][%s] Saved %d/%d questions for %s", category, saved, len(questions), typeCode)
@@ -574,6 +643,8 @@ Pelayanan Publik, Jejaring Kerja, Sosial Budaya, TIK, Profesionalisme, atau Anti
 	if typeCode == "twk" {
 		twkFormatNote = `
 KHUSUS TWK — FORMAT SOAL:
+- Utamakan soal HAFALAN/TEXT BOOK: minimal 4 dari 5 soal menanyakan fakta (pasal, tanggal,
+  tokoh, lembaga, undang-undang, isi sila) dan paling banyak 1 soal studi kasus sikap.
 - field "text": tulis PERTANYAAN yang jelas dan spesifik. JANGAN terlalu panjang.
   Contoh baik: "Lembaga negara yang berwenang melakukan pengujian undang-undang terhadap UUD 1945 adalah..."
   Contoh baik: "Nilai yang terkandung dalam sila ke-2 Pancasila 'Kemanusiaan yang Adil dan Beradab' adalah..."
@@ -633,7 +704,7 @@ func callAI(ctx context.Context, aiClient *common.AIClient, systemPrompt, userPr
 	if err := json.Unmarshal([]byte(content), &result); err != nil {
 		var questions []GeneratedQuestion
 		if jsonErr := json.Unmarshal([]byte(content), &questions); jsonErr == nil {
-			return questions, nil
+			return cleanGeneratedQuestions(questions), nil
 		}
 		truncated := content
 		if len(truncated) > 200 {
@@ -641,7 +712,7 @@ func callAI(ctx context.Context, aiClient *common.AIClient, systemPrompt, userPr
 		}
 		return nil, fmt.Errorf("failed to parse AI response: %w (content: %s)", err, truncated)
 	}
-	return result.Questions, nil
+	return cleanGeneratedQuestions(result.Questions), nil
 }
 
 // ==================== System Prompt Builders ====================
@@ -765,6 +836,15 @@ ATURAN FORMAT:
 	case "twk":
 		base += `
 KHUSUS TES WAWASAN KEBANGSAAN (TWK):
+
+KOMPOSISI WAJIB (soal SKD TWK resmi didominasi hafalan/text book):
+- MINIMAL 70% soal bertipe FAKTUAL atau PEMAHAMAN KONSEP: hafalan pasal & ayat UUD 1945,
+  isi sila & butir Pancasila, rumusan dasar negara (BPUPKI, Piagam Jakarta, PPKI), tanggal &
+  tokoh peristiwa sejarah, organisasi pergerakan nasional, lembaga negara & kewenangannya,
+  simbol negara (UU No. 24 Tahun 2009), undang-undang penting beserta nomor & tahunnya.
+- MAKSIMAL 30% soal bertipe PENERAPAN (studi kasus sikap/perilaku).
+- Dalam 5 soal: minimal 4 soal FAKTUAL/PEMAHAMAN dan maksimal 1 soal PENERAPAN.
+- JANGAN membuat soal penalaran/analisis panjang; soal TWK harus bisa dijawab dengan pengetahuan.
 
 TIPE SOAL YANG DIPERBOLEHKAN — gunakan variasi dari tipe berikut:
 1. FAKTUAL: Menanyakan fakta spesifik yang memiliki satu jawaban pasti

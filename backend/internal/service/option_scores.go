@@ -2,6 +2,7 @@ package service
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/artamananda/tryout-sample/internal/exception"
 	pq "github.com/lib/pq"
@@ -35,4 +36,22 @@ func toIntSlice(values pq.Int64Array) []int {
 		result[i] = int(value)
 	}
 	return result
+}
+
+// validateDistinctOptions rejects a question whose choices repeat. Answers are
+// stored as option text, so two equal choices cannot be told apart: picking
+// one marked both in the tryout page, and they could carry different weights.
+func validateDistinctOptions(options []string) error {
+	seen := map[string]int{}
+	for i, option := range options {
+		key := strings.ToLower(strings.TrimSpace(option))
+		if key == "" {
+			continue
+		}
+		if first, ok := seen[key]; ok {
+			return exception.BadRequestError{Message: fmt.Sprintf("pilihan %c dan %c sama persis (%q); setiap pilihan jawaban harus berbeda", 'A'+rune(first), 'A'+rune(i), strings.TrimSpace(option))}
+		}
+		seen[key] = i
+	}
+	return nil
 }

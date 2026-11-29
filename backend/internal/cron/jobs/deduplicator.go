@@ -79,6 +79,11 @@ func (j *Deduplicator) checkDuplicate(draft entity.BankSoal, existing []entity.B
 	draftText := normalizeText(draft.Text)
 
 	for _, q := range existing {
+		// Picture questions share their wording ("Perhatikan gambar...");
+		// they only repeat when the picture is the same too.
+		if (draft.ImageUrl != "" || q.ImageUrl != "") && draft.ImageUrl != q.ImageUrl {
+			continue
+		}
 		existingText := normalizeText(q.Text)
 		similarity := calculateSimilarity(draftText, existingText)
 

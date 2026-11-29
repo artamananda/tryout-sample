@@ -385,6 +385,7 @@ func (service *OrderService) completePaid(ctx context.Context, tx *gorm.DB, orde
 	if err := service.TransactionProgramRepository.GrantPackage(ctx, tx, order.UserID, order.ProgramID, order.PackageID, helper.GenerateInvoiceNumber()); err != nil {
 		return err
 	}
+	service.notifyPaid(ctx, tx, order)
 	if order.ReferrerUserID == nil || order.Amount <= 0 {
 		return nil
 	}
@@ -405,6 +406,34 @@ func (service *OrderService) completePaid(ctx context.Context, tx *gorm.DB, orde
 		reward.Note = "pengajak belum terdaftar di program ini"
 	}
 	return tx.WithContext(ctx).Clauses(clause.OnConflict{DoNothing: true}).Create(&reward).Error
+}
+
+// notifyPaid tells the participant their package is active. It runs in a
+// savepoint: if the notification cannot be saved, the payment still goes through.
+func (service *OrderService) notifyPaid(ctx context.Context, tx *gorm.DB, order entity.Order) {
+	packageName := "paket"
+	if pkg, err := service.PackageRepository.FindByID(ctx, order.PackageID); err == nil {
+		packageName = "paket " + pkg.Name
+	}
+	title := "Pembayaran berhasil"
+	body := "Pesanan " + order.OrderNumber + " sudah lunas. " + strings.ToUpper(packageName[:1]) + packageName[1:] + " kamu sudah aktif, selamat belajar!"
+	if order.Amount == 0 {
+		title = "Paket berhasil diaktifkan"
+		body = strings.ToUpper(packageName[:1]) + packageName[1:] + " kamu sudah aktif, selamat belajar!"
+	}
+	notification := entity.Notification{
+		UserID:    order.UserID,
+		Title:     title,
+		Body:      body,
+		LinkURL:   "/program-saya?program=" + order.ProgramID.String(),
+		Category:  entity.NotificationCategoryPayment,
+		CreatedAt: time.Now(),
+	}
+	if err := tx.WithContext(ctx).Transaction(func(savepoint *gorm.DB) error {
+		return savepoint.Create(&notification).Error
+	}); err != nil {
+		log.Printf("notify paid order %s: %v", order.OrderNumber, err)
+	}
 }
 
 // HandleCallback handles a ping from the payment bridge. The ping only says

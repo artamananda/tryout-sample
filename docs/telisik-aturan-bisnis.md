@@ -112,8 +112,22 @@ sertifikat mulai dari Eksekutif. Perdana tidak menyertakan pembahasan tertulis (
   `end_time` TO. Peringkat dihitung ulang paling lambat tiap 60 detik. **[Dokumen] (sementara + final)**
 - Peringkat provinsi memakai provinsi di profil peserta.
 - Opsi soal **diacak** saat tryout dibuat dari bank soal, dan bobot TKP ikut berpindah bersama opsinya.
+- Setiap soal wajib punya **pilihan jawaban yang berbeda-beda**. Jawaban disimpan sebagai teks pilihan, jadi dua pilihan
+  kembar tidak bisa dibedakan. CMS menolak soal seperti itu, generator membuangnya, dan data lama sudah dibersihkan
+  (pilihan pertama dan bobotnya yang dipertahankan, sehingga skor lama tidak berubah). **[Implementasi]**
+- **Papan peringkat publik:** semua peserta yang login bisa melihat peringkat TO (nama, foto, lencana, provinsi, skor).
+  Nomor WhatsApp dan email hanya ada di ranking admin. **[Implementasi]**
 
-## 6a. Pembahasan
+## 6a. Generator bank soal SKD
+
+- **TWK:** minimal 4 dari 5 soal per batch bersifat hafalan/text book (pasal UUD, isi sila, BPUPKI/PPKI, tokoh, tanggal,
+  lembaga negara, simbol negara, undang-undang beserta nomornya); paling banyak 1 soal studi kasus sikap. **[Masukan tim]**
+- **TIU:** sekitar 40% soal tiap batch adalah **soal gambar** (rotasi, pencerminan, deret gambar). Gambar dibuat oleh
+  sistem, bukan AI, sehingga kunci jawabannya pasti benar. Admin juga bisa generate "Soal Gambar TIU" saja. **[Masukan tim]**
+- **TKP:** tidak berubah.
+- Soal hasil generate masuk sebagai **draft** dan tetap perlu ditinjau admin.
+
+## 6b. Pembahasan
 
 - Kunci jawaban, bobot TKP, dan pembahasan tertulis hanya terlihat **setelah `end_time` TO** dan **hanya untuk paket
   yang menyertakan pembahasan**. Selama TO dibuka, semuanya disembunyikan. **[Dokumen] + [Implementasi]**
@@ -169,7 +183,19 @@ sertifikat mulai dari Eksekutif. Perdana tidak menyertakan pembahasan tertulis (
 - Halaman `/sertifikat/:nomor` **terbuka untuk umum** dan sekaligus menjadi halaman verifikasi. Isinya nama, program,
   paket, skor SKD tertinggi, dan tanggal terbit.
 
-## 12. Email progres mingguan
+## 12. Notifikasi, blast, dan email
+
+- **Notifikasi web** (ikon lonceng): jumlah belum dibaca diperbarui tiap 60 detik dan saat tab dibuka lagi. Notifikasi
+  otomatis dikirim saat pembayaran lunas atau paket gratis aktif. **[Implementasi]**
+- **Blast** (CMS → Blast & Notifikasi): admin mengirim pesan ke **semua peserta** atau **peserta satu program** (bisa
+  dipersempit ke paket tertentu), lewat **notifikasi web**, **email**, atau keduanya. `{nama}` diganti nama peserta.
+  Notifikasi web langsung masuk; email dikirim bertahap di latar belakang dan progresnya terlihat di tab Riwayat.
+  Sebelum kirim, admin bisa menghitung penerima dan mengirim email tes ke dirinya sendiri. Blast tidak bisa ditarik
+  kembali. **[Implementasi]**
+- Semua email (blast, laporan mingguan, OTP, akun baru, pendaftaran program) memakai **template TELISIK** yang sama:
+  header, isi, tombol, dan footer berisi kontak serta alasan menerima email. Alamat `…@telisik.invalid` dilewati.
+
+## 12a. Email progres mingguan
 
 - Dikirim **tiap Minggu pukul 19.00 WIB** kepada peserta paket yang menyertakan email progres (template: Eksekutif dan
   Platinum). **[Dokumen] + [Implementasi]**

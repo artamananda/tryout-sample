@@ -74,17 +74,23 @@ const BankSoalScreen = ({ category }: BankSoalScreenProps) => {
     const result = await apiTriggerGenerate(typeCode, 5);
     setGeneratingType(null);
     if (result) {
-      message.success(`Berhasil generate ${result.saved} soal untuk ${getQuestionTypeName(typeCode)}`);
+      message.success(
+        `Berhasil generate ${result.saved} soal untuk ${typeCode === "tiu-figural" ? "Soal Gambar TIU" : getQuestionTypeName(typeCode)}`,
+      );
       window.location.reload();
     }
   };
 
-  const generateMenuItems: MenuProps["items"] = typeList.map(({ value, label }) => ({
+  // Picture TIU questions (rotation, mirror, series) are drawn by the server.
+  const generateTypes =
+    category === "utbk" ? typeList : [...typeList, { value: "tiu-figural", label: "Soal Gambar TIU (rotasi, cermin, deret)" }];
+
+  const generateMenuItems: MenuProps["items"] = generateTypes.map(({ value, label }) => ({
     key: value,
     label: (
       <Space>
-        <Tag color={TYPE_COLORS[value]} style={{ margin: 0 }}>
-          {value.toUpperCase()}
+        <Tag color={TYPE_COLORS[value.split("-")[0]]} style={{ margin: 0 }}>
+          {value === "tiu-figural" ? "TIU" : value.toUpperCase()}
         </Tag>
         {label}
         {generatingType === value && <Spin size="small" />}
@@ -287,11 +293,16 @@ const BankSoalScreen = ({ category }: BankSoalScreenProps) => {
                   dangerouslySetInnerHTML={{ __html: question.text }}
                 />
 
+                {question.image_url && (
+                  <img
+                    src={question.image_url}
+                    alt="Gambar soal"
+                    style={{ display: "block", maxWidth: "100%", maxHeight: isOpen ? undefined : 220, marginTop: 12, borderRadius: 10, border: "1px solid var(--tl-line)" }}
+                  />
+                )}
+
                 {isOpen ? (
                   <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 16 }}>
-                    {question.image_url && (
-                      <img src={question.image_url} alt="Gambar soal" style={{ maxWidth: "100%", borderRadius: 10 }} />
-                    )}
                     {renderOptions(question)}
                     {question.explanation && (
                       <div style={{ padding: 16, borderRadius: 12, background: "#fffbeb", border: "1px solid #fde68a" }}>

@@ -24,10 +24,10 @@ import (
 	_ "github.com/artamananda/tryout-sample/docs"
 )
 
-const APP_VERSION = "0.9.0"
+const APP_VERSION = "0.10.0"
 
 // @title Tryout Sample
-// @version 0.9.0
+// @version 0.10.0
 // @description API Documentation for Telisik Tryout
 // @termsOfService http://swagger.io/terms/
 // @contact.name Artamananda
@@ -140,6 +140,15 @@ func main() {
 		WebURL: initConfig.Get("WEB_BASE_URL"),
 		Now:    time.Now,
 	}
+	notificationService := &service.NotificationService{
+		DB: db,
+		SendMail: func(to string, subject string, html string) error {
+			return helper.SendMail(mailConfig, to, subject, html)
+		},
+		WebURL:     initConfig.Get("WEB_BASE_URL"),
+		Now:        time.Now,
+		EmailPause: 200 * time.Millisecond,
+	}
 	tutorFeeService := &service.TutorFeeService{
 		ProgramRepository:            &programRepository,
 		OrderRepository:              &orderRepository,
@@ -221,6 +230,7 @@ func main() {
 	mentoringController.Route(app)
 	growthController.Route(app)
 	analyticsController.Route(app)
+	controller.NewNotificationController(notificationService, initConfig).Route(app)
 
 	app.Get("/", func(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusCreated).JSON(model.GeneralResponse{

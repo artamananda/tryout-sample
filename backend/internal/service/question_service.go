@@ -33,6 +33,9 @@ func (service *QuestionService) Create(ctx context.Context, request model.Create
 			Message: err.Error(),
 		}
 	}
+	if err := validateDistinctOptions(request.Options); err != nil {
+		return model.QuestionResponse{}, err
+	}
 
 	question := entity.Question{
 		TryoutID:      uuid.MustParse(tryoutID),
@@ -81,6 +84,9 @@ func (service *QuestionService) Update(ctx context.Context, request model.Update
 		return model.QuestionResponse{}, exception.ValidationError{
 			Message: err.Error(),
 		}
+	}
+	if err := validateDistinctOptions(request.Options); err != nil {
+		return model.QuestionResponse{}, err
 	}
 
 	question, err := service.QuestionRepository.FindByID(ctx, uuid.MustParse(questionID))

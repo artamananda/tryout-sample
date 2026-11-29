@@ -1,0 +1,30 @@
+.blast-web-preview {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--tl-line);
+  border-radius: 12px;
+  background: #f5f9ff;
+}
+
+.blast-web-preview-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #2563eb;
+  background: #dbeafe;
+}
+
+.blast-email-preview {
+  display: block;
+  width: 100%;
+  height: 620px;
+  margin: 10px 0 8px;
+  border: 1px solid var(--tl-line);
+  border-radius: 12px;
+  background: #eef2f8;
+}

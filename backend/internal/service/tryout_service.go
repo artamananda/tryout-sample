@@ -194,6 +194,9 @@ func (service *TryoutService) FindByID(ctx context.Context, tryoutID string) (mo
 	}, nil
 }
 
+// FindAll lists tryouts for participants. The token is included so the
+// controller can hand it out while a tryout is open for the participant; the
+// controller blanks it in every other case.
 func (service *TryoutService) FindAll(ctx context.Context, params model.FindAllTryoutRequest) []model.TryoutResponse {
 	tryouts := service.TryoutRepository.FindAll(ctx, params)
 
@@ -207,6 +210,7 @@ func (service *TryoutService) FindAll(ctx context.Context, params model.FindAllT
 				Duration:    tryout.Duration,
 				StartTime:   tryout.StartTime,
 				EndTime:     tryout.EndTime,
+				Token:       tryout.Token,
 				IsPublished: tryout.IsPublished,
 				ShowScore:   tryout.ShowScore,
 				Sequence:    tryout.Sequence,

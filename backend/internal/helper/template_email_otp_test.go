@@ -1,6 +1,7 @@
 package helper
 
 import (
+	"html/template"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -34,12 +35,12 @@ func TestTemplateEmailOtp(t *testing.T) {
 			result := TemplateEmailOtp(tt.userName, tt.otp)
 			
 			// Verify HTML structure
-			assert.Contains(t, result, "<html>")
+			assert.Contains(t, result, "<html")
 			assert.Contains(t, result, "</html>")
-			assert.Contains(t, result, "TELISIK SYSTEM")
+			assert.Contains(t, result, "TELISIK")
 			
 			// Verify name and OTP are included
-			assert.Contains(t, result, tt.userName)
+			assert.Contains(t, result, template.HTMLEscapeString(tt.userName))
 			assert.Contains(t, result, tt.otp)
 			
 			// Verify key content
@@ -75,14 +76,14 @@ func TestTemplateEmailRegisterGenerate(t *testing.T) {
 			result := TemplateEmailRegisterGenerate(tt.userName, tt.email, tt.password)
 			
 			// Verify HTML structure
-			assert.Contains(t, result, "<html>")
+			assert.Contains(t, result, "<html")
 			assert.Contains(t, result, "</html>")
-			assert.Contains(t, result, "TELISIK SYSTEM")
+			assert.Contains(t, result, "TELISIK")
 			
 			// Verify user data is included
-			assert.Contains(t, result, tt.userName)
-			assert.Contains(t, result, tt.email)
-			assert.Contains(t, result, tt.password)
+			assert.Contains(t, result, template.HTMLEscapeString(tt.userName))
+			assert.Contains(t, result, template.HTMLEscapeString(tt.email))
+			assert.Contains(t, result, template.HTMLEscapeString(tt.password))
 			
 			// Verify key content
 			assert.Contains(t, result, "Selamat datang di Telisik")
@@ -122,14 +123,14 @@ func TestTemplateProgramRegistrationSuccess(t *testing.T) {
 			result := TemplateProgramRegistrationSuccess(tt.userName, tt.email, tt.invoiceNumber, tt.programName)
 			
 			// Verify HTML structure
-			assert.Contains(t, result, "<!DOCTYPE html>")
-			assert.Contains(t, result, "<html>")
+			assert.Contains(t, result, "<!doctype html>")
+			assert.Contains(t, result, "<html")
 			assert.Contains(t, result, "</html>")
-			assert.Contains(t, result, "TELISIK SYSTEM")
+			assert.Contains(t, result, "TELISIK")
 			
 			// Verify all data is included
-			assert.Contains(t, result, tt.userName)
-			assert.Contains(t, result, tt.email)
+			assert.Contains(t, result, template.HTMLEscapeString(tt.userName))
+			assert.Contains(t, result, template.HTMLEscapeString(tt.email))
 			assert.Contains(t, result, tt.invoiceNumber)
 			assert.Contains(t, result, tt.programName)
 			

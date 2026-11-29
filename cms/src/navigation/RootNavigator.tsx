@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { BrowserRouter as Router, Navigate, Route, Routes } from "react-router-dom";
 import DashboardScreen from "../screens/Dashboard";
 import LoginScreen from "../screens/Login";
 import NotFoundScreen from "../screens/NotFound";
@@ -37,7 +37,7 @@ import LiveClassesScreen from "../screens/ProgramOps/LiveClasses";
 import MentoringScreen from "../screens/ProgramOps/Mentoring";
 import TutorFeesScreen from "../screens/ProgramOps/TutorFees";
 import GuaranteeScreen from "../screens/ProgramOps/Guarantee";
-import WeeklyReportScreen from "../screens/ProgramOps/WeeklyReport";
+import BlastScreen from "../screens/Blast";
 
 const RootNavigator = () => {
   return (
@@ -314,13 +314,15 @@ const RootNavigator = () => {
             }
           />
           <Route
-            path="/weekly-report"
+            path="/blast"
             element={
               <PrivateRoute loginPath="/login">
-                <WeeklyReportScreen />
+                <BlastScreen />
               </PrivateRoute>
             }
           />
+          {/* The weekly email settings now live in the Blast page. */}
+          <Route path="/weekly-report" element={<Navigate to="/blast?tab=weekly" replace />} />
           <Route
             path="/orders"
             element={
