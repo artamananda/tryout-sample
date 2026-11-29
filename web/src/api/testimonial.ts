@@ -26,6 +26,22 @@ export const getPublicTestimonials = async () =>
   ((await httpRequest.get('/public/testimonials')).data?.payload?.results ||
     []) as PublicTestimonial[];
 
+let landingRequest: Promise<PublicTestimonial[]> | undefined;
+
+/**
+ * The landing page's testimonials, fetched once per page load and shared by
+ * the section and the navigation link. Resolves to [] on failure.
+ */
+export const loadLandingTestimonials = () => {
+  if (!landingRequest) {
+    landingRequest = getPublicTestimonials().catch(() => {
+      landingRequest = undefined; // try again on the next visit
+      return [];
+    });
+  }
+  return landingRequest;
+};
+
 export const getMyTestimonial = async () =>
   ((await httpRequest.get('/me/testimonial')).data?.payload ||
     null) as MyTestimonial | null;

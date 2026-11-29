@@ -128,6 +128,50 @@
   color: #6b7280;
 }
 
+/* Placeholder cards while loading */
+@keyframes tmShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.tm-skeleton {
+  gap: 12px;
+  pointer-events: none;
+}
+
+.tm-skeleton:hover {
+  transform: none;
+}
+
+.tm-skeleton-line,
+.tm-skeleton-avatar {
+  display: block;
+  background: linear-gradient(90deg, #eef1f8 25%, #f7f9fd 50%, #eef1f8 75%);
+  background-size: 200% 100%;
+  animation: tmShimmer 1.4s ease-in-out infinite;
+}
+
+.tm-skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+}
+
+.tm-skeleton-line.is-short {
+  width: 60%;
+}
+
+.tm-skeleton-line.is-name {
+  flex: 1;
+  max-width: 140px;
+}
+
+.tm-skeleton-avatar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
 /* Collapsed wall: fade out the last row behind the button */
 .tm-wall-wrap {
   position: relative;
@@ -203,6 +247,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tm-skeleton-line,
+  .tm-skeleton-avatar {
+    animation: none;
+  }
   .tm-card,
   .tm-card:hover {
     transition: none;

@@ -2,6 +2,7 @@ import { Dropdown, MenuProps, message } from 'antd';
 import React from 'react';
 import { useSignOut, useAuthUser } from 'react-auth-kit';
 import { useNavigate } from 'react-router-dom';
+import { loadLandingTestimonials } from '../../api/testimonial';
 import {
   DownOutlined,
   PoweroffOutlined,
@@ -10,6 +11,17 @@ import {
 
 export const Navigation = (props: any) => {
   const [isNavOpen, setIsNavOpen] = React.useState(false);
+  // The Testimoni link only makes sense when the section is shown.
+  const [hasTestimonials, setHasTestimonials] = React.useState(true);
+  React.useEffect(() => {
+    let active = true;
+    loadLandingTestimonials().then(
+      (list) => active && setHasTestimonials(list.length > 0)
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
   const signOut = useSignOut();
   const userAuth = useAuthUser();
   const authName: string = userAuth() ? userAuth()?.name : null;
@@ -61,10 +73,14 @@ export const Navigation = (props: any) => {
       key: 'portfolio',
       label: <a href="/#portfolio">Galeri</a>
     },
-    {
-      key: 'testimonials',
-      label: <a href="/#testimonials">Testimoni</a>
-    },
+    ...(hasTestimonials
+      ? [
+          {
+            key: 'testimonials',
+            label: <a href="/#testimonials">Testimoni</a>
+          }
+        ]
+      : []),
     {
       key: 'team',
       label: <a href="/#team">Tim</a>

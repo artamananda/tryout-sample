@@ -1,65 +1,45 @@
 import { useEffect, useState } from 'react';
-import { getPublicTestimonials } from '../../api/testimonial';
+import { loadLandingTestimonials } from '../../api/testimonial';
 import TestimonialCard, { type TestimonialItem } from './TestimonialCard';
-
-type StaticTestimonial = {
-  img: string;
-  text: string;
-  name: string;
-  subtext: string;
-};
 
 /** Cards shown before "Lihat semua"; the rest stay one click away. */
 const INITIAL_COUNT = 9;
-
-const fromStatic = (items: StaticTestimonial[] = []): TestimonialItem[] =>
-  items.map((item, index) => ({
-    key: `${item.name}-${index}`,
-    name: item.name,
-    subtext: item.subtext,
-    message: item.text,
-    photo:
-      item.img.startsWith('/') || item.img.startsWith('http')
-        ? item.img
-        : '/' + item.img
-  }));
+const SKELETON_COUNT = 6;
 
 /**
- * Testimonials from the API (managed in the CMS). Until the API answers, or if
- * it fails or has none, the bundled list is shown, so the section never
- * disappears.
+ * Testimonials managed in the CMS. While loading, placeholder cards keep the
+ * layout steady; with none published (or if the API fails) the whole section
+ * is left out.
  */
-export const Testimonials = (props: { data: StaticTestimonial[] }) => {
-  const [items, setItems] = useState<TestimonialItem[]>(() =>
-    fromStatic(props.data)
-  );
+export const Testimonials = () => {
+  const [items, setItems] = useState<TestimonialItem[]>();
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     let active = true;
-    getPublicTestimonials()
-      .then((results) => {
-        if (!active || !results.length) return;
-        setItems(
-          results.map((item) => ({
-            key: item.testimonial_id,
-            name: item.name,
-            subtext: item.subtext,
-            message: item.message,
-            photo: item.display_photo_url,
-            badges: item.badges
-          }))
-        );
-      })
-      .catch(() => undefined);
+    loadLandingTestimonials().then((results) => {
+      if (!active) return;
+      setItems(
+        results.map((item) => ({
+          key: item.testimonial_id,
+          name: item.name,
+          subtext: item.subtext,
+          message: item.message,
+          photo: item.display_photo_url,
+          badges: item.badges
+        }))
+      );
+    });
     return () => {
       active = false;
     };
   }, []);
 
-  const collapsible = items.length > INITIAL_COUNT;
+  if (items && !items.length) return null;
+
+  const collapsible = !!items && items.length > INITIAL_COUNT;
   const visible =
-    collapsible && !expanded ? items.slice(0, INITIAL_COUNT) : items;
+    items && collapsible && !expanded ? items.slice(0, INITIAL_COUNT) : items;
 
   return (
     <div id="testimonials">
@@ -71,13 +51,29 @@ export const Testimonials = (props: { data: StaticTestimonial[] }) => {
         <div
           className={`tm-wall-wrap${collapsible && !expanded ? ' is-collapsed' : ''}`}
         >
-          <div className="tm-wall">
-            {visible.map(({ key, ...item }) => (
-              <TestimonialCard key={key} {...item} />
-            ))}
+          <div className="tm-wall" aria-busy={!items}>
+            {visible
+              ? visible.map(({ key, ...item }) => (
+                  <TestimonialCard key={key} {...item} />
+                ))
+              : Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                  <div
+                    key={index}
+                    className="tm-card tm-skeleton"
+                    aria-hidden="true"
+                  >
+                    <span className="tm-skeleton-line" />
+                    <span className="tm-skeleton-line" />
+                    <span className="tm-skeleton-line is-short" />
+                    <div className="tm-person">
+                      <span className="tm-skeleton-avatar" />
+                      <span className="tm-skeleton-line is-name" />
+                    </div>
+                  </div>
+                ))}
           </div>
         </div>
-        {collapsible && (
+        {collapsible && items && (
           <div className="tm-more">
             <button
               type="button"

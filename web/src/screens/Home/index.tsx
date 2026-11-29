@@ -44,7 +44,7 @@ const HomeScreen = () => {
       <Services data={landingPageData.Services} />
       <ELibraryBanner />
       <Gallery data={landingPageData.Gallery} />
-      <Testimonials data={landingPageData.Testimonials} />
+      <Testimonials />
       <Team data={landingPageData.Team} />
       <Contact data={landingPageData.Contact} />
     </div>
