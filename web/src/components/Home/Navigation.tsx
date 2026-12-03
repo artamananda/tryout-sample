@@ -70,6 +70,10 @@ export const Navigation = (props: any) => {
 
   const secondaryMenuItems: MenuProps['items'] = [
     {
+      key: 'formasi-cpns',
+      label: <a href="/#formasi-cpns">Formasi CPNS 2026</a>
+    },
+    {
       key: 'informasi',
       label: <a href="/informasi">Informasi</a>
     },

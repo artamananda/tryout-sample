@@ -1,0 +1,131 @@
+/* Landing: Formasi CPNS 2026 overview. Calm, solid colours (see Landing.css). */
+.cp-section {
+  padding: 96px 0;
+  background: #fff;
+  /* Clear the fixed navigation bar when opened from a link. */
+  scroll-margin-top: 70px;
+}
+.cp-head {
+  max-width: 760px;
+  margin: 0 auto 40px;
+  text-align: center;
+}
+.cp-eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #92400e;
+  background: #fef3c7;
+  border-radius: 999px;
+}
+.cp-head h2 {
+  margin: 0 0 14px;
+}
+.cp-head p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #5b6475;
+}
+
+.cp-stats {
+  display: grid;
+  grid-template-columns: 1.3fr repeat(3, 1fr) 1.4fr;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.cp-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 104px;
+  padding: 18px 20px;
+  background: #f7f6f2;
+  border: 1px solid #e6e9f2;
+  border-radius: 18px;
+}
+.cp-stat strong {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+}
+.cp-stat span {
+  font-size: 13.5px;
+  color: #5b6475;
+}
+.cp-stat.is-main {
+  background: #0a1452;
+  border-color: #0a1452;
+}
+.cp-stat.is-main strong {
+  font-size: 34px;
+  color: #f6a800;
+}
+.cp-stat.is-main span {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Loading placeholders */
+@keyframes cpShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+.cp-skel {
+  display: block;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #ecece7 25%, #f6f6f2 50%, #ecece7 75%);
+  background-size: 200% 100%;
+  animation: cpShimmer 1.4s ease-in-out infinite;
+}
+.cp-skel-num {
+  width: 70%;
+  height: 28px;
+}
+.cp-stat.is-main .cp-skel {
+  opacity: 0.2;
+}
+
+@media (max-width: 991px) {
+  .cp-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cp-stat.is-main {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 600px) {
+  .cp-section {
+    padding: 72px 0;
+  }
+  .cp-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .cp-stat.is-main,
+  .cp-stat:last-child {
+    grid-column: span 3;
+  }
+  .cp-stat {
+    min-height: 80px;
+    padding: 12px 14px;
+  }
+  .cp-stat strong {
+    font-size: 19px;
+  }
+  .cp-stat span {
+    font-size: 12.5px;
+  }
+  .cp-stat.is-main strong {
+    font-size: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-skel {
+    animation: none;
+  }
+}

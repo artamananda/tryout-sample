@@ -42,6 +42,7 @@ import TestimonialsScreen from "../screens/Testimonials";
 import InformationScreen from "../screens/Information";
 import GalleryScreen from "../screens/Gallery";
 import TeamScreen from "../screens/Team";
+import FormasiCPNSScreen from "../screens/FormasiCPNS";
 
 const RootNavigator = () => {
   return (
@@ -338,6 +339,14 @@ const RootNavigator = () => {
             element={
               <PrivateRoute loginPath="/login">
                 <TeamScreen />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/formasi-cpns"
+            element={
+              <PrivateRoute loginPath="/login">
+                <FormasiCPNSScreen />
               </PrivateRoute>
             }
           />

@@ -10,6 +10,7 @@ import { Services } from '../../components/Home/Services';
 import { Gallery } from '../../components/Home/Galery';
 import { ELibraryBanner } from '../../components/Home/ELibraryBanner';
 import { Testimonials } from '../../components/Home/Testimonial';
+import { CPNSSection } from '../../components/Home/CPNSSection';
 import { Team } from '../../components/Home/Team';
 import { Contact } from '../../components/Home/Contact';
 import JsonData from '../../constants/data.json';
@@ -42,6 +43,7 @@ const HomeScreen = () => {
       <Navigation />
       <Header data={landingPageData.Header} />
       <SKDBanner />
+      <CPNSSection />
       {/* <Features targetDate="2025-12-20 09:00:00" /> */}
       <About data={landingPageData.About} />
       <Services data={landingPageData.Services} />

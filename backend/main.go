@@ -24,10 +24,10 @@ import (
 	_ "github.com/artamananda/tryout-sample/docs"
 )
 
-const APP_VERSION = "0.12.0"
+const APP_VERSION = "0.13.0"
 
 // @title Tryout Sample
-// @version 0.12.0
+// @version 0.13.0
 // @description API Documentation for Telisik Tryout
 // @termsOfService http://swagger.io/terms/
 // @contact.name Artamananda
@@ -231,6 +231,21 @@ func main() {
 	growthController.Route(app)
 	analyticsController.Route(app)
 	controller.NewNotificationController(notificationService, initConfig).Route(app)
+	// CPNS 2026 formations from SSCASN BKN: served from a saved copy, refreshed
+	// every 6 hours (CPNS_FORMASI_URL overrides the source; "off" disables it).
+	cpnsService := &service.CPNSFormasiService{DB: db, SourceURL: initConfig.Get("CPNS_FORMASI_URL")}
+	if initConfig.Get("CPNS_FORMASI_URL") != "off" {
+		if err := cpnsService.Load(context.Background()); err != nil {
+			log.Printf("cpns formasi: loading saved copy failed: %v", err)
+		}
+		if cpnsService.Stale() {
+			cpnsService.RefreshInBackground()
+		}
+		if err := scheduler.AddFunc("15 */6 * * *", cpnsService.RefreshInBackground); err != nil {
+			log.Printf("failed to schedule cpns formasi refresh: %v", err)
+		}
+		controller.NewCPNSController(cpnsService, initConfig).Route(app)
+	}
 	controller.NewLandingController(&service.LandingService{DB: db, Upload: func(request model.UploadFileRequest) (string, error) {
 		return helper.UploadFile(uploader, request)
 	}}, initConfig).Route(app)

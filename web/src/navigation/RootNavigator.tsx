@@ -1,4 +1,10 @@
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import {
+  BrowserRouter as Router,
+  Navigate,
+  Route,
+  Routes,
+  useLocation
+} from 'react-router-dom';
 import DashboardScreen from '../screens/Dashboard';
 import LoginScreen from '../screens/Auth/Login';
 import NotFoundScreen from '../screens/NotFound';
@@ -13,7 +19,9 @@ import ForgotPasswordScreen from '../screens/Auth/ForgotPassword';
 import TryoutRoute from './TryoutRoute';
 
 // Loaded on demand: it carries the chart library.
-const ParticipantDashboard = lazy(() => import('../screens/ParticipantDashboard'));
+const ParticipantDashboard = lazy(
+  () => import('../screens/ParticipantDashboard')
+);
 import HomeScreen from '../screens/Home';
 import ELibraryScreen from '../screens/ELibrary';
 import ReadScreen from '../screens/ELibrary/Read';
@@ -35,6 +43,11 @@ import InformationDetailScreen from '../screens/Information/Detail';
 import TryoutReviewScreen from '../screens/Tryout/Review';
 import MyProgramScreen from '../screens/MyProgram';
 import CertificateScreen from '../screens/Certificate';
+
+const FormasiRedirect = () => {
+  const { search } = useLocation();
+  return <Navigate to={`/${search}#formasi-cpns`} replace />;
+};
 
 const RootNavigator = () => {
   return (
@@ -95,8 +108,14 @@ const RootNavigator = () => {
         <Route path="/" element={<HomeScreen />} />
 
         <Route element={<AppLayout />}>
-          <Route path="/bank-soal/utbk" element={<BankSoalScreen category="utbk" />} />
-          <Route path="/bank-soal/skd-cpns" element={<BankSoalScreen category="skd" />} />
+          <Route
+            path="/bank-soal/utbk"
+            element={<BankSoalScreen category="utbk" />}
+          />
+          <Route
+            path="/bank-soal/skd-cpns"
+            element={<BankSoalScreen category="skd" />}
+          />
           <Route
             path="/dashboard"
             element={
@@ -144,9 +163,17 @@ const RootNavigator = () => {
 
           {/* Price lists are public so links from ads work without login. */}
           <Route path="/informasi" element={<InformationScreen />} />
-          <Route path="/informasi/:slug" element={<InformationDetailScreen />} />
+          {/* The formations live in the landing page section; old links keep their filters. */}
+          <Route path="/formasi-cpns-2026" element={<FormasiRedirect />} />
+          <Route
+            path="/informasi/:slug"
+            element={<InformationDetailScreen />}
+          />
           <Route path="/paket" element={<CurrentPackagesRedirect />} />
-          <Route path="/program/:programId/paket" element={<PackagesScreen />} />
+          <Route
+            path="/program/:programId/paket"
+            element={<PackagesScreen />}
+          />
           <Route path="/sertifikat/:number" element={<CertificateScreen />} />
 
           <Route
