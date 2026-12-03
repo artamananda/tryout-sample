@@ -1,0 +1,19 @@
+# systemd service: copy to /etc/systemd/system/cpns-sync.service
+[Unit]
+Description=TELISIK CPNS formation sync
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=cpns
+WorkingDirectory=/opt/cpns-sync
+ExecStart=/opt/cpns-sync/cpns-sync
+EnvironmentFile=/opt/cpns-sync/.env
+Restart=on-failure
+RestartSec=10
+# Keeps memory in check on small machines (a sync peaks at ~130 MB).
+Environment=GOMEMLIMIT=200MiB
+MemoryMax=400M
+
+[Install]
+WantedBy=multi-user.target

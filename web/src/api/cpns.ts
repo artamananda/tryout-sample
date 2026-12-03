@@ -1,5 +1,15 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { httpRequest } from '../helpers/api';
+import axios from 'axios';
+
+/*
+ * The formation data comes from the cpns-sync service (its own server and
+ * domain), not from the TELISIK backend. A plain client without extra
+ * headers keeps every request a "simple" CORS request (no preflight).
+ */
+const httpRequest = axios.create({
+  baseURL: import.meta.env.VITE_CPNS_API_URL || import.meta.env.VITE_BASE_URL,
+  timeout: 60000
+});
 import { idbDelete, idbGet, idbSet } from '../helpers/idbCache';
 
 /*

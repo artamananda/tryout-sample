@@ -1,4 +1,17 @@
-import { httpRequest } from "../helpers/api";
+import axios from "axios";
+import { getToken } from "../helpers/auth";
+
+// The formation data lives in the cpns-sync service (its own domain). It
+// accepts the same admin login token as the TELISIK backend.
+const httpRequest = axios.create({
+  baseURL: import.meta.env.VITE_CPNS_API_URL || import.meta.env.VITE_BASE_URL,
+  timeout: 5 * 60 * 1000,
+});
+httpRequest.interceptors.request.use((config) => {
+  const token = getToken();
+  if (token) config.headers.Authorization = "Bearer " + token;
+  return config;
+});
 
 export type CPNSStatus = {
   ready: boolean;
