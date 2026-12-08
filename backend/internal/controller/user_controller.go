@@ -25,7 +25,7 @@ func NewUserController(userService *service.UserService, config config.Config) *
 
 func (controller UserController) Route(app *fiber.App) {
 	adminOnly := middleware.AuthenticateJWT([]string{middleware.RoleAdmin}, controller.Config)
-	loggedIn := middleware.AuthenticateJWT([]string{middleware.RoleAdmin, middleware.RoleUser}, controller.Config)
+	loggedIn := middleware.AuthenticateJWT([]string{middleware.RoleAdmin, middleware.RoleUser, middleware.RoleTutor}, controller.Config)
 	otpLimiter := middleware.RateLimit(5, 10*60)
 	loginLimiter := middleware.RateLimit(20, 5*60)
 

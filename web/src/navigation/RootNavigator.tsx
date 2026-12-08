@@ -43,6 +43,16 @@ import InformationDetailScreen from '../screens/Information/Detail';
 import TryoutReviewScreen from '../screens/Tryout/Review';
 import MyProgramScreen from '../screens/MyProgram';
 import CertificateScreen from '../screens/Certificate';
+import TutorScreen from '../screens/Tutor';
+import TutorReviewScreen from '../screens/Tutor/Review';
+import { useAuthUser } from 'react-auth-kit';
+
+/** Tutors have no participant dashboard: their home is the tutor page. */
+const DashboardForRole = () => {
+  const auth = useAuthUser();
+  if (auth()?.role === 'tutor') return <Navigate to="/tutor" replace />;
+  return <ParticipantDashboard />;
+};
 
 const FormasiRedirect = () => {
   const { search } = useLocation();
@@ -120,7 +130,7 @@ const RootNavigator = () => {
             path="/dashboard"
             element={
               <PrivateRoute loginPath="/login">
-                <ParticipantDashboard />
+                <DashboardForRole />
               </PrivateRoute>
             }
           />
@@ -208,6 +218,23 @@ const RootNavigator = () => {
             element={
               <PrivateRoute loginPath="/login">
                 <TestimonialsScreen />
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/tutor"
+            element={
+              <PrivateRoute loginPath="/login">
+                <TutorScreen />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/tutor/tryout/:id"
+            element={
+              <PrivateRoute loginPath="/login">
+                <TutorReviewScreen />
               </PrivateRoute>
             }
           />

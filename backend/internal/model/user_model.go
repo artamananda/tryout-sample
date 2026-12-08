@@ -34,7 +34,7 @@ type RegisterRequest struct {
 	Name       string `json:"name" validate:"required,max=100"`
 	Email      string `json:"email" validate:"required,email,max=100"`
 	Password   string `json:"password" validate:"required"`
-	Role       string `json:"role" validate:"required,oneof=admin user"`
+	Role       string `json:"role" validate:"required,oneof=admin user tutor"`
 	NISN       string `json:"nisn"`
 	Grade      string `json:"grade"`
 	School     string `json:"school"`
@@ -75,7 +75,7 @@ type UpdateMyProfileRequest struct {
 type UpdateUserRequest struct {
 	ProfileFields
 	Email *string `json:"email" validate:"omitempty,email,max=100"`
-	Role  *string `json:"role" validate:"omitempty,oneof=admin user"`
+	Role  *string `json:"role" validate:"omitempty,oneof=admin user tutor"`
 }
 
 type ChangePasswordRequest struct {

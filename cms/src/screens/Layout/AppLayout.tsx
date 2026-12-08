@@ -43,6 +43,7 @@ const SECTIONS: [string, string][] = [
   ["/guarantee-claims", "Garansi Naik Kelas"],
   ["/blast", "Blast & Notifikasi"],
   ["/testimonials", "Testimoni"],
+  ["/tutors", "Tutor"],
   ["/information", "Informasi"],
   ["/formasi-cpns", "Formasi CPNS 2026"],
   ["/gallery", "Galeri"],
@@ -133,6 +134,7 @@ const AppLayout = () => {
             children: [
               { key: "/role/admins", label: "Admin" },
               { key: "/role/users", label: "Peserta" },
+              { key: "/tutors", label: "Tutor" },
             ],
           },
           {
@@ -150,7 +152,9 @@ const AppLayout = () => {
   const section = sectionFor(location.pathname);
   const selectedKey = section?.[0] || "";
   const defaultOpen = ["bank-soal", "role", "settings"].filter((key) =>
-    location.pathname.startsWith(key === "bank-soal" ? "/bank-soal" : key === "role" ? "/role" : "/settings")
+    key === "role"
+      ? location.pathname.startsWith("/role") || location.pathname.startsWith("/tutors")
+      : location.pathname.startsWith(key === "bank-soal" ? "/bank-soal" : "/settings")
   );
 
   const confirmLogout = () =>

@@ -14,6 +14,8 @@ import (
 const (
 	RoleAdmin = "admin"
 	RoleUser  = "user"
+	// RoleTutor can open the discussion of the tryouts in their programs.
+	RoleTutor = "tutor"
 )
 
 // AuthUser is the identity carried by a validated JWT.

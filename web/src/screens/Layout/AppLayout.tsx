@@ -15,6 +15,7 @@ import {
   PlayCircleOutlined,
   ScheduleOutlined,
   ShoppingOutlined,
+  SolutionOutlined,
   TrophyOutlined,
   UserAddOutlined,
   UserOutlined
@@ -48,6 +49,7 @@ const PAGE_TITLES: [string, string][] = [
   ['/notifikasi', 'Notifikasi'],
   ['/testimoni', 'Testimoni'],
   ['/informasi', 'Informasi'],
+  ['/tutor', 'Program Tutor'],
   ['/sertifikat', 'Sertifikat'],
   ['/program', 'Program']
 ];
@@ -75,9 +77,26 @@ const AppLayout = () => {
   // Close the mobile menu whenever the page changes.
   useEffect(() => setDrawerOpen(false), [location.pathname]);
 
+  const isTutor = user?.role === 'tutor';
   const items: MenuItem[] = useMemo(
     () =>
-      loggedIn
+      loggedIn && isTutor
+        ? [
+            {
+              type: 'group',
+              label: 'Tutor',
+              children: [
+                { key: '/tutor', icon: <SolutionOutlined />, label: 'Program Tutor' },
+                { key: '/informasi', icon: <InfoCircleOutlined />, label: 'Informasi' }
+              ]
+            },
+            {
+              type: 'group',
+              label: 'Akun',
+              children: [{ key: '/profile', icon: <IdcardOutlined />, label: 'Profil Saya' }]
+            }
+          ]
+        : loggedIn
         ? [
             {
               type: 'group',
@@ -144,7 +163,7 @@ const AppLayout = () => {
               ]
             }
           ],
-    [loggedIn]
+    [loggedIn, isTutor]
   );
 
   const selectedKey = selectedKeyFor(location.pathname);

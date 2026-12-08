@@ -18,7 +18,7 @@ func NewNotificationController(notificationService *service.NotificationService,
 }
 
 func (controller NotificationController) Route(app *fiber.App) {
-	loggedIn := middleware.AuthenticateJWT([]string{middleware.RoleAdmin, middleware.RoleUser}, controller.Config)
+	loggedIn := middleware.AuthenticateJWT([]string{middleware.RoleAdmin, middleware.RoleUser, middleware.RoleTutor}, controller.Config)
 	adminOnly := middleware.AuthenticateJWT([]string{middleware.RoleAdmin}, controller.Config)
 
 	app.Get("/v1/api/me/notifications", loggedIn, controller.List)
