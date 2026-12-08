@@ -24,10 +24,10 @@ import (
 	_ "github.com/artamananda/tryout-sample/docs"
 )
 
-const APP_VERSION = "0.14.0"
+const APP_VERSION = "0.15.0"
 
 // @title Tryout Sample
-// @version 0.14.0
+// @version 0.15.0
 // @description API Documentation for Telisik Tryout
 // @termsOfService http://swagger.io/terms/
 // @contact.name Artamananda
