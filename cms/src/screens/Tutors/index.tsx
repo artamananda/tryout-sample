@@ -5,7 +5,9 @@ import { MoreOutlined, PlusOutlined, UserOutlined } from "@ant-design/icons";
 import PageHeader from "../../components/kit/PageHeader";
 import { apiGetPrograms } from "../../api/programOps";
 import { apiSearchParticipants } from "../../api/testimonial";
-import { apiCreateTutor, apiGetTutors, apiPromoteTutor, apiRevokeTutor, apiSetTutorPrograms, type Tutor } from "../../api/tutor";
+import { apiCreateTutor, apiGetTutors, apiPromoteTutor, apiResetTutorPassword, apiRevokeTutor, apiSetTutorPrograms, type Tutor } from "../../api/tutor";
+import { PasswordInput, showLoginDetails } from "../../components/PasswordGenerator";
+import { generatePassword } from "../../helpers/password";
 import { getErrorMessage } from "../../helpers/errorHandler";
 
 const { Text } = Typography;
@@ -23,6 +25,8 @@ const TutorsScreen = () => {
   const [mode, setMode] = useState<Mode>("new");
   const [editing, setEditing] = useState<Tutor>();
   const [editPrograms, setEditPrograms] = useState<string[]>([]);
+  const [resetting, setResetting] = useState<Tutor>();
+  const [newPassword, setNewPassword] = useState("");
   const [saving, setSaving] = useState(false);
   const [accounts, setAccounts] = useState<{ value: string; label: string }[]>([]);
   const [searching, setSearching] = useState(false);
@@ -58,6 +62,7 @@ const TutorsScreen = () => {
 
   const openAdd = () => {
     form.resetFields();
+    form.setFieldsValue({ password: generatePassword() });
     setMode("new");
     setAccounts([]);
     setAdding(true);
@@ -69,7 +74,7 @@ const TutorsScreen = () => {
     try {
       if (mode === "new") {
         await apiCreateTutor({ name: values.name, username: values.username, email: values.email, password: values.password, program_ids: values.program_ids || [] });
-        message.success("Akun tutor dibuat. Bagikan email dan password-nya ke tutor; ia login di web TELISIK.");
+        showLoginDetails({ title: "Akun tutor dibuat", name: values.name, email: values.email.trim().toLowerCase(), password: values.password });
       } else {
         await apiPromoteTutor(values.user_id!, values.program_ids || []);
         message.success("Akun dijadikan tutor. Minta tutor login ulang di web TELISIK.");
@@ -91,6 +96,24 @@ const TutorsScreen = () => {
       message.success("Program tutor diperbarui");
       setEditing(undefined);
       load();
+    } catch (err) {
+      message.error(getErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const resetPassword = async () => {
+    if (!resetting) return;
+    if (newPassword.trim().length < 8) {
+      message.error("Password minimal 8 karakter");
+      return;
+    }
+    setSaving(true);
+    try {
+      await apiResetTutorPassword(resetting.user_id, newPassword);
+      showLoginDetails({ title: "Password tutor diganti", name: resetting.name, email: resetting.email, password: newPassword });
+      setResetting(undefined);
     } catch (err) {
       message.error(getErrorMessage(err));
     } finally {
@@ -156,10 +179,14 @@ const TutorsScreen = () => {
           menu={{
             items: [
               { key: "programs", label: "Atur program" },
+              { key: "password", label: "Reset password" },
               { key: "revoke", label: "Cabut akses tutor", danger: true },
             ],
             onClick: ({ key }) => {
-              if (key === "programs") {
+              if (key === "password") {
+                setResetting(t);
+                setNewPassword(generatePassword());
+              } else if (key === "programs") {
                 setEditing(t);
                 setEditPrograms(t.programs.map((p) => p.program_id));
               } else revoke(t);
@@ -225,7 +252,7 @@ const TutorsScreen = () => {
                 </Form.Item>
               </div>
               <Form.Item name="password" label="Password awal" extra="Minimal 8 karakter. Tutor bisa menggantinya sendiri di Profil Saya." rules={[{ required: true, message: "Password wajib diisi" }, { min: 8, message: "Minimal 8 karakter" }]}>
-                <Input.Password autoComplete="new-password" />
+                <PasswordInput />
               </Form.Item>
             </>
           ) : (
@@ -240,6 +267,20 @@ const TutorsScreen = () => {
             {programSelect}
           </Form.Item>
         </Form>
+      </Modal>
+
+      <Modal
+        title={resetting ? `Reset password ${resetting.name}` : ""}
+        open={Boolean(resetting)}
+        onCancel={() => setResetting(undefined)}
+        onOk={resetPassword}
+        okText="Simpan password"
+        cancelText="Batal"
+        confirmLoading={saving}
+        destroyOnClose
+      >
+        <p style={{ marginTop: 0 }}>Password lama langsung tidak berlaku. Kirim password baru ini ke tutor.</p>
+        <PasswordInput value={newPassword} onChange={setNewPassword} />
       </Modal>
 
       <Modal title={editing ? `Program ${editing.name}` : ""} open={Boolean(editing)} onCancel={() => setEditing(undefined)} onOk={savePrograms} okText="Simpan" cancelText="Batal" confirmLoading={saving} destroyOnClose>

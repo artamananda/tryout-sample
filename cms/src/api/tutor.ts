@@ -18,4 +18,5 @@ export const apiPromoteTutor = async (user_id: string, program_ids: string[]) =>
   (await httpRequest.post("/admin/tutors/promote", { user_id, program_ids })).data.payload as Tutor;
 export const apiSetTutorPrograms = async (id: string, program_ids: string[]) =>
   (await httpRequest.put(`/admin/tutors/${id}/programs`, { program_ids })).data.payload as Tutor;
+export const apiResetTutorPassword = async (id: string, password: string) => httpRequest.put(`/admin/tutors/${id}/password`, { password });
 export const apiRevokeTutor = async (id: string) => httpRequest.delete(`/admin/tutors/${id}`);

@@ -28,6 +28,7 @@ func (controller TutorController) Route(app *fiber.App) {
 	app.Post("/v1/api/admin/tutors", adminOnly, controller.Create)
 	app.Post("/v1/api/admin/tutors/promote", adminOnly, controller.Promote)
 	app.Put("/v1/api/admin/tutors/:id/programs", adminOnly, controller.SetPrograms)
+	app.Put("/v1/api/admin/tutors/:id/password", adminOnly, controller.ResetPassword)
 	app.Delete("/v1/api/admin/tutors/:id", adminOnly, controller.Revoke)
 
 	app.Get("/v1/api/tutor/programs", tutor, controller.MyPrograms)
@@ -111,6 +112,27 @@ func (controller TutorController) SetPrograms(c *fiber.Ctx) error {
 		return err
 	}
 	return success(c, fiber.StatusOK, result)
+}
+
+// ResetPassword sets a new password for a tutor.
+// @Summary Reset a tutor's password (admin)
+// @Tags Tutors
+// @Accept json
+// @Produce json
+// @Param id path string true "Tutor user ID"
+// @Param request body model.TutorPasswordRequest true "New password"
+// @Security JWT
+// @Success 200 {object} model.GeneralResponse
+// @Router /admin/tutors/{id}/password [put]
+func (controller TutorController) ResetPassword(c *fiber.Ctx) error {
+	var request model.TutorPasswordRequest
+	if err := parseBody(c, &request); err != nil {
+		return err
+	}
+	if err := controller.TutorService.ResetPassword(c.Context(), c.Params("id"), request); err != nil {
+		return err
+	}
+	return success(c, fiber.StatusOK, map[string]bool{"updated": true})
 }
 
 // Revoke turns a tutor back into a participant account.

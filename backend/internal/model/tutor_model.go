@@ -38,6 +38,11 @@ type PromoteTutorRequest struct {
 	ProgramIDs []string `json:"program_ids"`
 }
 
+// TutorPasswordRequest sets a new password for a tutor (admin reset).
+type TutorPasswordRequest struct {
+	Password string `json:"password"`
+}
+
 // TutorProgramsRequest sets the programs of a tutor.
 type TutorProgramsRequest struct {
 	ProgramIDs []string `json:"program_ids"`

@@ -191,6 +191,23 @@ func (service *TutorService) SetPrograms(ctx context.Context, userID string, req
 	return service.one(ctx, user.UserID)
 }
 
+// ResetPassword sets a new password for a tutor (e.g. one generated in the CMS).
+func (service *TutorService) ResetPassword(ctx context.Context, userID string, request model.TutorPasswordRequest) error {
+	user, err := service.findTutor(ctx, userID)
+	if err != nil {
+		return err
+	}
+	if len(strings.TrimSpace(request.Password)) < 8 {
+		return exception.BadRequestError{Message: "password minimal 8 karakter"}
+	}
+	hashed, err := hashPassword(request.Password)
+	if err != nil {
+		return err
+	}
+	return service.DB.WithContext(ctx).Model(&entity.User{}).Where("user_id = ?", user.UserID).
+		Updates(map[string]interface{}{"password": hashed, "updated_at": time.Now()}).Error
+}
+
 // Revoke turns a tutor back into a regular participant account. The token
 // they already hold stops working for tutor pages at once (the role is
 // checked against the database on every tutor request).
