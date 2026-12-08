@@ -19,6 +19,7 @@ type TutorResponse struct {
 	Name       string         `json:"name"`
 	Email      string         `json:"email"`
 	PictureURL string         `json:"picture_url"`
+	Badges     UserBadges     `json:"badges"`
 	Programs   []TutorProgram `json:"programs"`
 	CreatedAt  time.Time      `json:"created_at"`
 }

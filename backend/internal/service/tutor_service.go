@@ -103,8 +103,10 @@ func (service *TutorService) List(ctx context.Context) ([]model.TutorResponse, e
 		if list == nil {
 			list = []model.TutorProgram{}
 		}
+		badges := UserBadgesOf(user, nil)
+		badges.ProfileMissing = nil
 		out = append(out, model.TutorResponse{UserID: user.UserID, Username: user.Username, Name: user.Name, Email: user.Email,
-			PictureURL: user.PictureURL, Programs: list, CreatedAt: user.CreatedAt})
+			PictureURL: user.PictureURL, Badges: badges, Programs: list, CreatedAt: user.CreatedAt})
 	}
 	return out, nil
 }

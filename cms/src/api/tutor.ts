@@ -1,4 +1,5 @@
 import { httpRequest } from "../helpers/api";
+import type { UserBadges } from "../types/badge.type";
 
 export type Tutor = {
   user_id: string;
@@ -6,6 +7,7 @@ export type Tutor = {
   name: string;
   email: string;
   picture_url: string;
+  badges?: UserBadges;
   programs: { program_id: string; name: string }[];
   created_at: string;
 };

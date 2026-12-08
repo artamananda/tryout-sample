@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Avatar, Button, Card, Dropdown, Form, Input, Modal, Segmented, Select, Space, Table, Tag, Typography, message } from "antd";
+import { Alert, Avatar, Button, Card, Dropdown, Form, Input, Modal, Radio, Segmented, Select, Space, Table, Tag, Typography, message } from "antd";
 import type { TableProps } from "antd";
 import { MoreOutlined, PlusOutlined, UserOutlined } from "@ant-design/icons";
 import PageHeader from "../../components/kit/PageHeader";
+import UserName from "../../components/kit/UserName";
+import { VERIFIED_LABELS } from "../../types/badge.type";
+import { apiRemoveVerification, apiSetVerification } from "../../api/user";
 import { apiGetPrograms } from "../../api/programOps";
 import { apiSearchParticipants } from "../../api/testimonial";
 import { apiCreateTutor, apiGetTutors, apiPromoteTutor, apiResetTutorPassword, apiRevokeTutor, apiSetTutorPrograms, type Tutor } from "../../api/tutor";
@@ -27,6 +30,8 @@ const TutorsScreen = () => {
   const [editPrograms, setEditPrograms] = useState<string[]>([]);
   const [resetting, setResetting] = useState<Tutor>();
   const [newPassword, setNewPassword] = useState("");
+  const [verifying, setVerifying] = useState<Tutor>();
+  const [verifyLabel, setVerifyLabel] = useState("tutor");
   const [saving, setSaving] = useState(false);
   const [accounts, setAccounts] = useState<{ value: string; label: string }[]>([]);
   const [searching, setSearching] = useState(false);
@@ -121,6 +126,39 @@ const TutorsScreen = () => {
     }
   };
 
+  const saveVerification = async () => {
+    if (!verifying) return;
+    setSaving(true);
+    try {
+      await apiSetVerification(verifying.user_id, verifyLabel);
+      message.success(`${verifying.name} sekarang terverifikasi.`);
+      setVerifying(undefined);
+      load();
+    } catch (err) {
+      message.error(getErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const removeVerification = (tutor: Tutor) =>
+    Modal.confirm({
+      title: "Cabut centang biru?",
+      content: `${tutor.name} tidak lagi tampil sebagai ${tutor.badges?.verified?.label_name || "terverifikasi"}.`,
+      okText: "Cabut",
+      okButtonProps: { danger: true },
+      cancelText: "Batal",
+      onOk: async () => {
+        try {
+          await apiRemoveVerification(tutor.user_id);
+          message.success(`Centang biru ${tutor.name} dicabut.`);
+          load();
+        } catch (err) {
+          message.error(getErrorMessage(err));
+        }
+      },
+    });
+
   const revoke = (tutor: Tutor) =>
     Modal.confirm({
       title: "Cabut akses tutor?",
@@ -144,8 +182,8 @@ const TutorsScreen = () => {
         <Space size={12}>
           <Avatar src={t.picture_url || undefined} icon={<UserOutlined />} />
           <div>
-            <div style={{ fontWeight: 600 }}>{t.name}</div>
-            <Text type="secondary" style={{ fontSize: 12 }}>
+            <UserName name={t.name} badges={t.badges} showPackage={false} />
+            <Text type="secondary" style={{ fontSize: 12, display: "block" }}>
               @{t.username} · {t.email}
             </Text>
           </div>
@@ -179,11 +217,18 @@ const TutorsScreen = () => {
           menu={{
             items: [
               { key: "programs", label: "Atur program" },
+              { key: "verify", label: t.badges?.verified ? "Ubah centang biru" : "Beri centang biru" },
+              ...(t.badges?.verified ? [{ key: "unverify", label: "Cabut centang biru" }] : []),
               { key: "password", label: "Reset password" },
               { key: "revoke", label: "Cabut akses tutor", danger: true },
             ],
             onClick: ({ key }) => {
-              if (key === "password") {
+              if (key === "verify") {
+                setVerifyLabel(t.badges?.verified?.label || "tutor");
+                setVerifying(t);
+              } else if (key === "unverify") {
+                removeVerification(t);
+              } else if (key === "password") {
                 setResetting(t);
                 setNewPassword(generatePassword());
               } else if (key === "programs") {
@@ -267,6 +312,33 @@ const TutorsScreen = () => {
             {programSelect}
           </Form.Item>
         </Form>
+      </Modal>
+
+      <Modal
+        title="Centang biru"
+        open={Boolean(verifying)}
+        okText="Simpan"
+        cancelText="Batal"
+        confirmLoading={saving}
+        onOk={saveVerification}
+        onCancel={() => setVerifying(undefined)}
+        destroyOnClose
+      >
+        <Space direction="vertical" size={12} style={{ width: "100%" }}>
+          <Text>
+            Berikan centang biru kepada <b>{verifying?.name}</b>. Centang ini tampil di namanya di seluruh TELISIK; keterangannya terlihat saat
+            kursor diarahkan ke centang.
+          </Text>
+          <Radio.Group value={verifyLabel} onChange={(event) => setVerifyLabel(event.target.value)}>
+            <Space direction="vertical">
+              {VERIFIED_LABELS.map((item) => (
+                <Radio key={item.value} value={item.value}>
+                  {item.label}
+                </Radio>
+              ))}
+            </Space>
+          </Radio.Group>
+        </Space>
       </Modal>
 
       <Modal
